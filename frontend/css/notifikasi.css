@@ -1,0 +1,97 @@
+/* ===== notifikasi.css — khusus halaman Notifikasi ===== */
+
+/* Lonceng aktif di topbar */
+.icon-btn.aktif { background: var(--green-600); color: #fff; }
+.icon-btn.aktif .notif-dot { border-color: var(--green-600); }
+
+/* Toolbar: tab + filter + tombol */
+.notif-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+}
+.tabs { display: flex; gap: 8px; }
+.tab {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-size: 13px; font-weight: 600;
+}
+.tab:hover { background: var(--green-50); }
+.tab.active { background: var(--green-600); border-color: var(--green-600); color: #fff; }
+.tab-count { font-size: 11.5px; opacity: .85; }
+
+.notif-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-select {
+  height: 38px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+  cursor: pointer;
+}
+.btn-light {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 38px; padding: 0 16px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.btn-light:hover:not(:disabled) { background: var(--green-50); }
+.btn-light:disabled { opacity: .5; cursor: default; }
+
+/* Daftar notifikasi */
+.notif-list { display: flex; flex-direction: column; gap: 12px; }
+.notif-item {
+  display: flex; align-items: center; gap: 16px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.notif-item.dibaca { background: #f6f9f7; }
+
+.notif-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center;
+}
+.notif-icon svg { width: 18px; height: 18px; }
+.notif-icon.penuh     { background: var(--red-bg);   color: var(--red-text); }
+.notif-icon.hampir    { background: var(--amber-bg); color: var(--amber-text); }
+.notif-icon.pengingat { background: var(--amber-bg); color: var(--amber-text); }
+.notif-icon.sensor,
+.notif-icon.koneksi   { background: #e6ebe8; color: #4a5a52; }
+.notif-icon.sukses    { background: var(--ok-bg);    color: var(--ok-text); }
+
+.notif-body { flex: 1; min-width: 0; }
+.notif-title { font-size: 15px; font-weight: 700; }
+.notif-desc { font-size: 13px; color: #4a5a52; margin-top: 3px; }
+.notif-meta { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+.notif-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.badge-status::before { display: none; }
+.badge-status.baru { background: var(--ok-bg); color: var(--ok-text); }
+.badge-status.baca { background: #e9eeeb; color: var(--muted); }
+
+.state-msg { text-align: center; padding: 32px 16px; color: var(--muted); }
+.state-msg .btn-dark { margin-top: 12px; }
+
+/* Toast (notifikasi berhasil) */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+  background: var(--green-900); color: #fff;
+  font-size: 13px; font-weight: 500;
+  padding: 11px 18px; border-radius: 10px; z-index: 50;
+  box-shadow: 0 6px 20px rgba(15, 61, 46, .25);
+}
+.toast[hidden] { display: none; }
+
+/* ===== Responsif ===== */
+@media (max-width: 700px) {
+  .tabs { width: 100%; }
+  .tab { flex: 1; justify-content: center; }
+  .notif-tools { width: 100%; }
+  .filter-select, .btn-light { flex: 1; }
+
+  .notif-item { flex-wrap: wrap; align-items: flex-start; gap: 12px; padding: 14px; }
+  .notif-body { flex: 1 1 calc(100% - 56px); }
+  .notif-actions { width: 100%; justify-content: space-between; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}

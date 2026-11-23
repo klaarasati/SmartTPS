@@ -1,0 +1,128 @@
+/* =========================================
+   SMART TPS - HALAMAN MASUK
+   ========================================= */
+
+.login-page {
+    --login-btn: #6B8F71;
+
+    --primary-color: var(--green-900);
+    --mint-color: var(--green-100);
+    --emerald-color: var(--green-600);
+    --background-color: var(--green-50);
+    --border-color: var(--border);
+    --text-primary: var(--text);
+    --text-secondary: var(--muted);
+    --danger-color: var(--red);
+    --danger-text: var(--red-text);
+
+    --fs-2xs: 11px;
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-md: 15px;
+}
+
+.login-page { background: #FAFAF8; min-height: 100vh; }
+
+.login-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    min-height: 100vh;
+    padding: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+/* Panel merek */
+.brand-panel {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    background: var(--primary-color);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 32px 36px;
+}
+.circle { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.06); pointer-events: none; }
+.c1 { width: 240px; height: 240px; top: -60px; right: -70px; }
+.c2 { width: 150px; height: 150px; bottom: 60px; right: 24px; }
+
+.login-brand { position: relative; display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--mint-color);
+    display: flex; align-items: center; justify-content: center;
+}
+.login-brand strong { display: block; font-size: var(--fs-md); }
+.login-brand small { color: var(--mint-color); font-size: var(--fs-2xs); }
+
+.brand-copy { position: relative; }
+.brand-copy h2 { font-size: 30px; line-height: 1.3; font-weight: 600; margin-bottom: 28px; }
+.brand-copy p { color: #CFE3D8; font-size: var(--fs-sm); line-height: 1.6; }
+
+.brand-art { position: relative; width: min(100%, 300px); height: auto; margin: 0 auto; }
+.brand-foot { position: relative; color: var(--mint-color); font-size: var(--fs-2xs); }
+
+/* Kartu form */
+.form-area { display: flex; align-items: center; justify-content: center; }
+.login-card {
+    width: 100%; max-width: 400px;
+    background: #FFFFFF; border: 1px solid var(--border-color);
+    border-radius: 16px; padding: 32px 32px 28px;
+}
+.login-card h1 { font-size: 24px; line-height: 1.3; font-weight: 600; margin-bottom: 8px; }
+.lead { color: var(--text-secondary); font-size: var(--fs-xs); margin-bottom: 24px; }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: var(--fs-xs); font-weight: 500; margin-bottom: 6px; }
+.field input[type="email"], .field input[type="password"], .field input[type="text"] {
+    width: 100%; height: 42px; padding: 0 14px;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    font: inherit; font-size: var(--fs-sm); background: #FFFFFF;
+}
+.field input::placeholder { color: #A5B0AA; }
+.field input:focus { border-color: var(--emerald-color); outline: none; box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.15); }
+.field input.invalid { border-color: var(--danger-color); }
+
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 44px; }
+.eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+    color: var(--emerald-color); border-radius: 6px;
+}
+.eye:hover { background: var(--background-color); }
+
+.row-between { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 18px; }
+.check { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--fs-xs); cursor: pointer; }
+.check input { width: 15px; height: 15px; accent-color: var(--emerald-color); }
+.link-btn { color: var(--text-primary); font-size: var(--fs-xs); font-weight: 600; }
+.link-btn:hover { color: var(--emerald-color); }
+
+.btn-login {
+    width: 100%; height: 42px; border-radius: 8px;
+    background: var(--login-btn); color: #FFFFFF;
+    font-size: var(--fs-sm); font-weight: 600; transition: 0.2s ease;
+}
+.btn-login:hover:not(:disabled) { background: var(--emerald-color); }
+.btn-login:disabled { opacity: 0.65; cursor: wait; }
+#previewBtn { margin-top: 10px; }
+
+.form-error { margin-top: 10px; color: var(--danger-text); font-size: var(--fs-xs); font-weight: 500; }
+.note { margin-top: 10px; color: var(--text-secondary); font-size: var(--fs-2xs); }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .login-layout { grid-template-columns: 1fr; padding: 16px; min-height: 0; }
+    .brand-panel { padding: 24px; gap: 16px; }
+    .brand-copy h2 { font-size: 24px; margin-bottom: 14px; }
+    .brand-art { display: none; }
+    .circle { display: none; }
+    .form-area { padding: 8px 0 24px; }
+}
+@media (max-width: 480px) {
+    .login-card { padding: 24px 20px; }
+    .brand-copy p { display: none; }
+}

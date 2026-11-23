@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring TPS | SmartTPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" /> <!-- dipakai bersama: kartu TPS, bar kapasitas -->
+  <link rel="stylesheet" href="css/monitoring.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.5 5-6.5"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">SmartTPS</div>
+          <div class="brand-sub">Smart Waste Operations</div>
+        </div>
+      </div>
+
+      <div class="menu-label">MENU</div>
+      <nav class="nav">
+        <a href="dashboard.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/dashboard.svg)"></span>Beranda</a>
+        <a href="monitoring.html" class="nav-item active"><span class="ico" style="--icon:url(assets/icons/monitoring.svg)"></span>Monitoring TPS</a>
+        <a href="pemilahan.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/pemilahan.svg)"></span>Pemilahan</a>
+        <a href="riwayat.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/riwayat.svg)"></span>Riwayat</a>
+        <a href="pengangkutan.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/pengangkutan.svg)"></span>Pengangkutan</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <div class="user-avatar">PT</div>
+          <div>
+            <div class="user-name">Petugas TPS</div>
+            <div class="user-email">petugas@smarttps.id</div>
+          </div>
+        </div>
+        <button class="logout" id="btnLogout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1>Monitoring TPS</h1>
+          <p id="subTopbar">Pantau kapasitas dua kompartemen di setiap TPS</p>
+        </div>
+        <div class="topbar-right">
+          <span class="date" id="todayDate"></span>
+          <!-- Lonceng membuka halaman Notifikasi. Titik merah = ada notifikasi baru -->
+          <a href="notifikasi.html" class="icon-btn" aria-label="Notifikasi">
+            <span class="ico" style="--icon:url(assets/icons/notifikasi.svg)"></span>
+            <span class="notif-dot"></span>
+          </a>
+          <div class="avatar">PT</div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- Tab + tombol perbarui (muncul di kedua tampilan) -->
+        <div class="toolbar">
+          <div class="tabs">
+            <a href="monitoring.html" class="tab active">Ringkasan TPS</a>
+            <a href="analisis.html" class="tab">Analisis Data</a>
+          </div>
+          <button class="btn-outline" id="btnRefresh"></button>
+        </div>
+
+        <!-- ================= TAMPILAN 1: DAFTAR SEMUA TPS ================= -->
+        <div id="viewList">
+          <section class="mini-stats" id="miniStats"></section>
+
+          <div class="section-title">
+            <h2>Kondisi TPS</h2>
+            <p class="muted">Klik kartu TPS untuk membuka detail kompartemen</p>
+          </div>
+          <section class="tps-grid" id="tpsGrid"></section>
+
+          <section class="card chart-card">
+            <div class="chart-head">
+              <div>
+                <h3>Perbandingan perkembangan kapasitas</h3>
+                <p class="muted" id="listChartSub"></p>
+              </div>
+              <div class="range" data-group>
+                <button data-range="6" class="active">6 jam</button>
+                <button data-range="24">24 jam</button>
+                <button data-range="7">7 hari</button>
+              </div>
+            </div>
+            <div class="legend" id="listLegend"></div>
+            <div class="chart-pair">
+              <div>
+                <div class="chart-label" id="lblBasah"></div>
+                <div class="chart-box"><canvas id="chartBasah"></canvas></div>
+              </div>
+              <div>
+                <div class="chart-label" id="lblKering"></div>
+                <div class="chart-box"><canvas id="chartKering"></canvas></div>
+              </div>
+            </div>
+            <p class="muted note">Estimasi menuju penuh = (100 − kapasitas) ÷ laju rata-rata 3 jam terakhir. Data Demonstrasi, bukan prediksi operasional.</p>
+          </section>
+
+          <section class="card table-card">
+            <div class="card-head">
+              <div>
+                <h3>Riwayat pembacaan terbaru</h3>
+                <p class="muted">Pembacaan terakhir dari seluruh TPS dan kompartemen</p>
+              </div>
+              <a href="riwayat.html" class="link" id="linkRiwayatSemua"></a>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>Waktu</th><th>TPS</th><th>Kompartemen</th><th>Kapasitas</th><th>Status</th><th>Sumber data</th></tr></thead>
+                <tbody id="tblList"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= TAMPILAN 2: DETAIL SATU TPS ================= -->
+        <div id="viewDetail" hidden>
+          <div class="detail-head" id="detailHead"></div>
+          <section class="card info-card" id="detailInfo"></section>
+          <section class="comp-grid" id="detailComp"></section>
+
+          <section class="card chart-card">
+            <div class="chart-head">
+              <div>
+                <h3 id="detailChartTitle"></h3>
+                <p class="muted" id="detailChartSub"></p>
+              </div>
+              <div class="range" data-group>
+                <button data-range="6" class="active">6 jam</button>
+                <button data-range="24">24 jam</button>
+                <button data-range="7">7 hari</button>
+              </div>
+            </div>
+            <div class="legend">
+              <span><i style="background:#22a06b"></i>Sampah Basah</span>
+              <span><i style="background:#3b82f6"></i>Sampah Kering</span>
+              <span><i class="dash" style="--c:#ef4444"></i>Ambang penuh 90%</span>
+            </div>
+            <div class="chart-box tall"><canvas id="chartDetail"></canvas></div>
+          </section>
+
+          <section class="card table-card">
+            <div class="card-head">
+              <div>
+                <h3 id="detailTblTitle"></h3>
+                <p class="muted">Pembacaan terbaru khusus TPS ini</p>
+              </div>
+              <a href="riwayat.html" class="link" id="linkRiwayatTPS"></a>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>Waktu</th><th>Kompartemen</th><th>Jarak ketinggian sampah</th><th>Kapasitas</th><th>Status</th><th>Sumber data</th></tr></thead>
+                <tbody id="tblDetail"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/monitoring.js"></script>
+</body>
+</html>
