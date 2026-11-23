@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemilahan | SmartTPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/pemilahan.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.5 5-6.5"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">SmartTPS</div>
+          <div class="brand-sub">Smart Waste Operations</div>
+        </div>
+      </div>
+
+      <div class="menu-label">MENU</div>
+      <nav class="nav">
+        <a href="dashboard.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/dashboard.svg)"></span>Beranda</a>
+        <a href="monitoring.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/monitoring.svg)"></span>Monitoring TPS</a>
+        <a href="pemilahan.html" class="nav-item active"><span class="ico" style="--icon:url(assets/icons/pemilahan.svg)"></span>Pemilahan</a>
+        <a href="riwayat.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/riwayat.svg)"></span>Riwayat</a>
+        <a href="pengangkutan.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/pengangkutan.svg)"></span>Pengangkutan</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <div class="user-avatar">PT</div>
+          <div>
+            <div class="user-name">Petugas TPS</div>
+            <div class="user-email">petugas@smarttps.id</div>
+          </div>
+        </div>
+        <button class="logout" id="btnLogout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1>Pemilahan Sampah</h1>
+          <p>Klasifikasi sampah berdasarkan tingkat kelembapan</p>
+        </div>
+        <div class="topbar-right">
+  <span class="date" id="todayDate"></span>
+  <a href="notifikasi.html" class="icon-btn" aria-label="Notifikasi">
+    <span class="ico" style="--icon:url(assets/icons/notifikasi.svg)"></span>
+    <span class="notif-dot"></span>
+  </a>
+  <div class="avatar">PT</div>
+</div>
+      </header>
+
+      <main class="content">
+
+        <div class="page-head">
+          <div>
+            <h2>Sistem Pemilahan Otomatis</h2>
+            <p class="muted">Dua kategori: Sampah Basah dan Sampah Kering (non-basah)</p>
+          </div>
+          <a href="pengangkutan.html" class="btn-dark">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            Buka Pengangkutan
+          </a>
+        </div>
+
+        <!-- Hasil klasifikasi terbaru + status mekanisme -->
+        <section class="top-grid">
+          <div class="card" id="hasilCard"></div>
+
+          <div class="card">
+            <h3>Status Mekanisme</h3>
+            <ul class="mek-list" id="mekList"></ul>
+            <p class="mek-note" id="mekNote"></p>
+          </div>
+        </section>
+
+        <!-- Panduan dua kategori -->
+        <section class="kategori-grid">
+          <div class="card kategori">
+            <div class="kategori-head">
+              <span class="kat-icon basah" id="iconBasah"></span>
+              <div><strong>Sampah Basah</strong><span class="muted">Kategori 1</span></div>
+            </div>
+            <p>Sampah organik yang mengandung kelembapan tinggi.</p>
+            <div class="chips">
+              <span>Sisa makanan</span><span>Sayuran</span><span>Buah-buahan</span><span>Organik basah</span>
+            </div>
+          </div>
+
+          <div class="card kategori">
+            <div class="kategori-head">
+              <span class="kat-icon kering" id="iconKering"></span>
+              <div><strong>Sampah Kering</strong><span class="muted">Kategori 2</span></div>
+            </div>
+            <p>Sampah non-basah yang dialihkan ke kompartemen kering.</p>
+            <div class="chips">
+              <span>Plastik</span><span>Kertas</span><span>Kardus</span><span>Non-basah</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Riwayat klasifikasi -->
+        <section class="card riwayat">
+          <div class="card-head">
+            <div>
+              <h3>Riwayat Klasifikasi</h3>
+              <p class="muted">Catatan hasil pemilahan beserta status mekanisme</p>
+            </div>
+            <span class="badge badge-abu no-dot" id="riwayatBadge"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead>
+                <tr><th>Waktu</th><th>Kategori hasil</th><th>Nilai kelembapan</th><th>Status mekanisme</th></tr>
+              </thead>
+              <tbody id="riwayatBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="riwayatKosong" hidden>
+            <span class="empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </span>
+            <div>
+              <strong>Belum ada riwayat kejadian yang tercatat</strong>
+              <p>Daftar akan ditampilkan saat sistem menyimpan kejadian pemilahan.</p>
+              <p>Tidak ada jumlah klasifikasi yang dibuat dari data yang belum tersedia.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/pemilahan.js"></script>
+</body>
+</html>
