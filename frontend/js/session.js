@@ -22,3 +22,12 @@ export function logout() {
   sessionStorage.removeItem(KEY_SESI);
   window.location.href = "index.html";
 }
+
+// Pintu masuk satu baris untuk tiap halaman:
+// cek login → isi email → pasang tombol Keluar → jalankan fungsi awal halaman
+export function mulai(init) {
+  if (!requireLogin()) return;
+  tampilkanUser();
+  document.getElementById("btnLogout")?.addEventListener("click", logout);
+  init();
+}

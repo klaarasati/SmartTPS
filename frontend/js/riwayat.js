@@ -10,6 +10,7 @@ import {
   formatTanggal,
   formatDesimal,
 } from "./tps-data.js";
+import { requireLogin, tampilkanUser, logout } from "./session.js";
 
 const $ = id => document.getElementById(id);
 const UKURAN_HALAMAN = 8;
@@ -216,7 +217,7 @@ async function init() {
     const b = e.target.closest("[data-page]");
     if (b && !b.disabled) { halaman = Number(b.dataset.page); render(); }
   });
-  $("btnLogout")?.addEventListener("click", () => (window.location.href = "index.html")); // TODO: Firebase signOut
+  $("btnLogout")?.addEventListener("click", logout);
 }
 
-init();
+if (requireLogin()) { tampilkanUser(); init(); }

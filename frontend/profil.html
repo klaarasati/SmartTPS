@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil | SmartTPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/profil.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.5 5-6.5"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">SmartTPS</div>
+          <div class="brand-sub">Smart Waste Operations</div>
+        </div>
+      </div>
+
+      <div class="menu-label">MENU</div>
+      <nav class="nav">
+        <a href="dashboard.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/dashboard.svg)"></span>Beranda</a>
+        <a href="monitoring.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/monitoring.svg)"></span>Monitoring TPS</a>
+        <a href="pemilahan.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/pemilahan.svg)"></span>Pemilahan</a>
+        <a href="riwayat.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/riwayat.svg)"></span>Riwayat</a>
+        <a href="pengangkutan.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/pengangkutan.svg)"></span>Pengangkutan</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="profil.html" class="user-card">
+          <div class="user-avatar" id="sideAvatar">PT</div>
+          <div>
+            <div class="user-name" id="userName">Petugas TPS</div>
+            <div class="user-email" id="userEmail">petugas@smarttps.id</div>
+          </div>
+        </a>
+        <button class="logout" id="btnLogout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1>Profil</h1>
+          <p>Kelola informasi akun dan keamanan profil Anda.</p>
+        </div>
+        <div class="topbar-right">
+          <span class="date" id="todayDate"></span>
+          <a href="notifikasi.html" class="icon-btn" aria-label="Notifikasi">
+            <span class="ico" style="--icon:url(../assets/icons/notifikasi.svg)"></span>
+            <span class="notif-dot"></span>
+          </a>
+          <a href="profil.html" class="avatar" id="headerAvatar" aria-label="Profil">PT</a>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- Kartu profil -->
+        <section class="card pf-card pf-profile-card">
+          <div class="pf-profile-top">
+            <div class="pf-profile-left">
+              <span class="pf-big-avatar" id="bigAvatar">PT</span>
+              <div>
+                <div class="pf-profile-name" id="profileName">Petugas TPS</div>
+                <div class="pf-profile-email">petugas@smarttps.id</div>
+              </div>
+            </div>
+            <button type="button" class="pf-btn-keluar" id="btnLogoutProfil">Keluar</button>
+          </div>
+
+          <div class="pf-info-row">
+            <div class="pf-info-box">
+              <span class="pf-info-label">Terakhir Masuk</span>
+              <!-- TODO: nanti diisi dari backend -->
+              <span class="pf-info-value">21 November 2026, 08.30 WIB</span>
+            </div>
+            <div class="pf-info-box">
+              <span class="pf-info-label">Status Akun</span>
+              <span class="pf-info-value pf-status"><span class="pf-status-dot"></span>Aktif</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dua form -->
+        <div class="pf-grid">
+
+          <section class="card pf-card">
+            <h3>Informasi Akun</h3>
+            <p class="muted pf-sub">Perbarui informasi dasar akun Anda.</p>
+
+            <form id="formAkun" novalidate>
+              <div class="pf-field">
+                <label for="inputNama">Nama Tampilan</label>
+                <input type="text" id="inputNama" value="Petugas TPS" autocomplete="name">
+                <small class="pf-error" id="errNama"></small>
+              </div>
+
+              <div class="pf-field">
+                <label for="inputEmail">Email</label>
+                <input type="email" id="inputEmail" value="petugas@smarttps.id" readonly>
+                <small class="pf-hint">Email akun tidak dapat diubah.</small>
+              </div>
+
+              <div class="pf-field">
+                <label for="inputTelepon">Nomor Telepon (opsional)</label>
+                <input type="tel" id="inputTelepon" placeholder="Masukkan nomor telepon" autocomplete="tel">
+                <small class="pf-error" id="errTelepon"></small>
+              </div>
+
+              <div class="pf-divider"></div>
+              <button type="submit" class="pf-btn-primary">Simpan Perubahan</button>
+            </form>
+          </section>
+
+          <section class="card pf-card">
+            <h3>Ubah Kata Sandi</h3>
+            <p class="muted pf-sub">Jaga keamanan akun dengan kata sandi yang kuat.</p>
+
+            <form id="formSandi" novalidate>
+              <div class="pf-field">
+                <label for="sandiLama">Kata Sandi Saat Ini</label>
+                <div class="pf-password">
+                  <input type="password" id="sandiLama" placeholder="••••••••" autocomplete="current-password">
+                  <button type="button" class="pf-eye" data-target="sandiLama" aria-label="Tampilkan kata sandi">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <small class="pf-error" id="errSandiLama"></small>
+              </div>
+
+              <div class="pf-field">
+                <label for="sandiBaru">Kata Sandi Baru</label>
+                <div class="pf-password">
+                  <input type="password" id="sandiBaru" placeholder="••••••••" autocomplete="new-password">
+                  <button type="button" class="pf-eye" data-target="sandiBaru" aria-label="Tampilkan kata sandi">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <small class="pf-hint">Minimal 6 karakter.</small>
+                <small class="pf-error" id="errSandiBaru"></small>
+              </div>
+
+              <div class="pf-field">
+                <label for="sandiUlang">Ulangi Kata Sandi Baru</label>
+                <div class="pf-password">
+                  <input type="password" id="sandiUlang" placeholder="••••••••" autocomplete="new-password">
+                  <button type="button" class="pf-eye" data-target="sandiUlang" aria-label="Tampilkan kata sandi">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <small class="pf-error" id="errSandiUlang"></small>
+              </div>
+
+              <div class="pf-divider"></div>
+              <button type="submit" class="pf-btn-outline">Perbarui Kata Sandi</button>
+            </form>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="pf-toast" id="pfToast" role="status" aria-live="polite"></div>
+  <script src="js/profil.js"></script>
+</body>
+</html>

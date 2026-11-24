@@ -29,21 +29,21 @@
 
       <div class="menu-label">MENU</div>
       <nav class="nav">
-        <a href="dashboard.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/dashboard.svg)"></span>Beranda</a>
-        <a href="monitoring.html" class="nav-item active"><span class="ico" style="--icon:url(assets/icons/monitoring.svg)"></span>Monitoring TPS</a>
-        <a href="pemilahan.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/pemilahan.svg)"></span>Pemilahan</a>
-        <a href="riwayat.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/riwayat.svg)"></span>Riwayat</a>
-        <a href="pengangkutan.html" class="nav-item"><span class="ico" style="--icon:url(assets/icons/pengangkutan.svg)"></span>Pengangkutan</a>
+        <a href="dashboard.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/dashboard.svg)"></span>Beranda</a>
+        <a href="monitoring.html" class="nav-item active"><span class="ico" style="--icon:url(../assets/icons/monitoring.svg)"></span>Monitoring TPS</a>
+        <a href="pemilahan.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/pemilahan.svg)"></span>Pemilahan</a>
+        <a href="riwayat.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/riwayat.svg)"></span>Riwayat</a>
+        <a href="pengangkutan.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/pengangkutan.svg)"></span>Pengangkutan</a>
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="user-card">
-          <div class="user-avatar">PT</div>
-          <div>
-            <div class="user-name">Petugas TPS</div>
-            <div class="user-email">petugas@smarttps.id</div>
-          </div>
-        </div>
+        <a href="profil.html" class="user-card">
+  <div class="user-avatar">PT</div>
+  <div>
+    <div class="user-name" id="userName">Petugas TPS</div>
+    <div class="user-email" id="userEmail">petugas@smarttps.id</div>
+  </div>
+</a>
         <button class="logout" id="btnLogout">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
           Keluar
@@ -61,10 +61,10 @@
         <div class="topbar-right">
   <span class="date" id="todayDate"></span>
   <a href="notifikasi.html" class="icon-btn" aria-label="Notifikasi">
-    <span class="ico" style="--icon:url(assets/icons/notifikasi.svg)"></span>
+    <span class="ico" style="--icon:url(../assets/icons/notifikasi.svg)"></span>
     <span class="notif-dot"></span>
   </a>
-  <div class="avatar">PT</div>
+  <a href="profil.html" class="avatar" aria-label="Profil">PT</a>
 </div>
       </header>
 
