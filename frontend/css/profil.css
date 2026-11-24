@@ -1,0 +1,95 @@
+/* ===== Halaman Profil: hanya bagian yang khusus Profil ===== */
+
+.pf-card { padding: 24px; }
+.pf-sub { margin: 2px 0 20px; }
+
+/* Kartu profil */
+.pf-profile-card { margin-bottom: 20px; }
+.pf-profile-top {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; margin-bottom: 20px;
+}
+.pf-profile-left { display: flex; align-items: center; gap: 16px; }
+.pf-big-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #e3f1ea; color: #2d7f5a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 600; flex-shrink: 0;
+}
+.pf-profile-name { font-size: 18px; font-weight: 700; }
+.pf-profile-email { font-size: 14px; color: #6b7c73; margin-top: 2px; }
+
+.pf-btn-keluar {
+  border: 1px solid #e2e8e4; border-radius: 10px; background: #fff;
+  padding: 9px 16px; font-size: 14px; font-family: inherit;
+  color: #14532d; cursor: pointer;
+}
+.pf-btn-keluar:hover { background: #e3f1ea; }
+
+.pf-info-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pf-info-box {
+  background: #e3f1ea; border-radius: 10px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.pf-info-label { font-size: 12px; color: #6b7c73; }
+.pf-info-value { font-size: 14px; font-weight: 600; }
+.pf-status { display: flex; align-items: center; gap: 6px; color: #2d7f5a; }
+.pf-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #2d7f5a; }
+
+/* Dua kolom form */
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+.pf-field { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+.pf-field label { font-size: 14px; font-weight: 600; }
+.pf-field input {
+  width: 100%; padding: 12px 14px;
+  border: 1px solid #e2e8e4; border-radius: 10px;
+  font-size: 14px; font-family: inherit; color: inherit;
+  background: #fff; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.pf-field input:focus { border-color: #2d7f5a; box-shadow: 0 0 0 3px rgba(45,127,90,.15); }
+.pf-field input[readonly] { background: #f1f7f3; color: #6b7c73; cursor: not-allowed; }
+.pf-field input.pf-invalid { border-color: #d64545; }
+
+.pf-hint { font-size: 12px; color: #6b7c73; }
+.pf-error { font-size: 12px; color: #d64545; }
+.pf-error:empty { display: none; }
+
+.pf-password { position: relative; }
+.pf-password input { padding-right: 44px; }
+.pf-eye {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: #6b7c73;
+  display: flex; padding: 4px;
+}
+.pf-eye:hover { color: #2d7f5a; }
+
+.pf-divider { height: 1px; background: #e2e8e4; margin: 4px 0 18px; }
+
+.pf-btn-primary, .pf-btn-outline {
+  width: 100%; padding: 13px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+  transition: background .2s;
+}
+.pf-btn-primary { background: #2d7f5a; color: #fff; border: 1px solid #2d7f5a; }
+.pf-btn-primary:hover { background: #14532d; }
+.pf-btn-outline { background: #fff; color: #14532d; border: 1px solid #2d7f5a; }
+.pf-btn-outline:hover { background: #e3f1ea; }
+
+/* Pesan singkat */
+.pf-toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #0b3d2c; color: #fff;
+  padding: 12px 18px; border-radius: 10px; font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity .25s, transform .25s; z-index: 100; max-width: 320px;
+}
+.pf-toast.show { opacity: 1; transform: translateY(0); }
+.pf-toast.error { background: #d64545; }
+
+@media (max-width: 900px) {
+  .pf-grid { grid-template-columns: 1fr; }
+  .pf-info-row { grid-template-columns: 1fr; }
+}

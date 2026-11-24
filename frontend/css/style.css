@@ -202,3 +202,8 @@ ul { list-style: none; }
   .topbar-right { gap: 10px; margin-left: auto; }
   .icon-btn, .avatar { width: 36px; height: 36px; }
 }
+
+    a.user-card,
+    a.avatar {
+      text-decoration: none;
+    }
