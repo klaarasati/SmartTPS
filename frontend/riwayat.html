@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -13,11 +14,14 @@
 <body>
   <div class="app">
 
-    <!-- ===== SIDEBAR ===== -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.5 5-6.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/>
+            <path d="M2 21c0-3 1.9-5.5 5-6.5"/>
+          </svg>
         </div>
         <div>
           <div class="brand-name">SmartTPS</div>
@@ -26,79 +30,131 @@
       </div>
 
       <div class="menu-label">MENU</div>
+
       <nav class="nav">
-        <a href="dashboard.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/dashboard.svg)"></span>Beranda</a>
-        <a href="monitoring.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/monitoring.svg)"></span>Monitoring TPS</a>
-        <a href="pemilahan.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/pemilahan.svg)"></span>Pemilahan</a>
-        <a href="riwayat.html" class="nav-item active"><span class="ico" style="--icon:url(../assets/icons/riwayat.svg)"></span>Riwayat</a>
-        <a href="pengangkutan.html" class="nav-item"><span class="ico" style="--icon:url(../assets/icons/pengangkutan.svg)"></span>Pengangkutan</a>
+        <a href="dashboard.html" class="nav-item">
+          <span class="ico" style="--icon:url(../assets/icons/dashboard.svg)"></span>
+          Beranda
+        </a>
+
+        <a href="monitoring.html" class="nav-item">
+          <span class="ico" style="--icon:url(../assets/icons/monitoring.svg)"></span>
+          Monitoring TPS
+        </a>
+
+        <a href="pemilahan.html" class="nav-item">
+          <span class="ico" style="--icon:url(../assets/icons/pemilahan.svg)"></span>
+          Pemilahan
+        </a>
+
+        <a href="riwayat.html" class="nav-item active">
+          <span class="ico" style="--icon:url(../assets/icons/riwayat.svg)"></span>
+          Riwayat
+        </a>
+
+        <a href="pengangkutan.html" class="nav-item">
+          <span class="ico" style="--icon:url(../assets/icons/pengangkutan.svg)"></span>
+          Pengangkutan
+        </a>
       </nav>
 
       <div class="sidebar-bottom">
+
+        <!-- PROFIL SIDEBAR -->
         <a href="profil.html" class="user-card">
-  <div class="user-avatar">PT</div>
-  <div>
-    <div class="user-name" id="userName">Petugas TPS</div>
-    <div class="user-email" id="userEmail">petugas@smarttps.id</div>
-  </div>
-</a>
-        <button class="logout" id="btnLogout">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          <div class="avatar user-avatar">PT</div>
+          <div class="user-info">
+            <div class="user-name" id="userName">Petugas TPS</div>
+            <div class="user-email" id="userEmail">-</div>
+          </div>
+        </a>
+
+        <button class="logout" id="btnLogout" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="m16 17 5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
           Keluar
         </button>
       </div>
     </aside>
 
-    <!-- ===== MAIN ===== -->
+    <!-- MAIN -->
     <div class="main">
       <header class="topbar">
         <div>
           <h1>Riwayat</h1>
           <p>Rekaman pembacaan, perubahan status, dan aktivitas pengangkutan</p>
         </div>
+
         <div class="topbar-right">
-  <span class="date" id="todayDate"></span>
-  <a href="notifikasi.html" class="icon-btn" aria-label="Notifikasi">
-    <span class="ico" style="--icon:url(../assets/icons/notifikasi.svg)"></span>
-    <span class="notif-dot"></span>
-  </a>
-  <a href="profil.html" class="avatar" aria-label="Profil">PT</a>
-</div>
+          <span class="date" id="todayDate"></span>
+
+          <a href="notifikasi.html" class="icon-btn" aria-label="Notifikasi">
+            <span class="ico" style="--icon:url(../assets/icons/notifikasi.svg)"></span>
+            <span class="notif-dot"></span>
+          </a>
+
+          <!-- AVATAR TOPBAR -->
+          <a href="profil.html" class="avatar user-avatar" aria-label="Profil">PT</a>
+        </div>
       </header>
 
       <main class="content">
 
-        <!-- Filter: pencarian, rentang tanggal, TPS, status -->
+        <!-- FILTER -->
         <div class="filters">
           <label class="search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
             <input type="search" id="q" placeholder="Cari TPS atau sumber data..." />
           </label>
 
           <div class="date-range" title="Rentang tanggal">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
             <input type="date" id="tglDari" aria-label="Dari tanggal" />
             <span>—</span>
             <input type="date" id="tglSampai" aria-label="Sampai tanggal" />
           </div>
 
+          <select class="select" id="fInterval" aria-label="Interval rekaman">
+            <option value="5">Setiap 5 menit</option>
+            <option value="15" selected>Setiap 15 menit</option>
+            <option value="30">Setiap 30 menit</option>
+            <option value="60">Setiap 1 jam</option>
+          </select>
+
           <select class="select" id="fTPS" aria-label="Filter TPS"></select>
           <select class="select" id="fStatus" aria-label="Filter status"></select>
         </div>
 
-        <!-- Tabel -->
+        <!-- TABEL -->
         <section class="card table-card">
           <div class="table-top">
             <div class="tabs" id="tabs">
-              <button class="tab active" data-tab="kapasitas">Monitoring &amp; Kapasitas</button>
-              <button class="tab" data-tab="pengangkutan">Aktivitas Pengangkutan</button>
+              <button class="tab active" data-tab="kapasitas" type="button">
+                Monitoring &amp; Kapasitas
+              </button>
+
+              <button class="tab" data-tab="pengangkutan" type="button">
+                Aktivitas Pengangkutan
+              </button>
             </div>
+
             <span class="count" id="jumlah"></span>
           </div>
 
           <div class="table-wrap">
             <table class="tbl">
-              <thead><tr id="thead"></tr></thead>
+              <thead>
+                <tr id="thead"></tr>
+              </thead>
               <tbody id="tbody"></tbody>
             </table>
           </div>

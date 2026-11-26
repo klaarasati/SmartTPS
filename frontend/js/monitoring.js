@@ -1,7 +1,4 @@
-// ===== monitoring.js — halaman Monitoring TPS =====
-// Satu halaman, dua tampilan:
-//   monitoring.html          → daftar semua TPS
-//   monitoring.html#TPS-01   → detail TPS-01 (dst.)
+import { requireLogin, tampilkanUser, logout } from "./session.js";
 import {
   getStatus, getStatusTPS, getDataTPS, ambilSeri,
   estimasiNilai, estimasiSingkat, hitungJarak, formatDesimal,
@@ -31,8 +28,7 @@ function formatWaktuPanjang(iso) {
   return `${tgl}, ${jam} WIB`;
 }
 
-// Jarak ketinggian sampah (cm). SEMENTARA dihitung dari persen (data masih dummy).
-// Nanti ganti dengan nilai jarak asli dari Firebase.
+// Ketinggian sampah dari dasar penampung (cm), dihitung berdasarkan persentase kapasitas.
 const teksJarak = persen => `${formatDesimal(hitungJarak(persen))} cm`;
 
 // ---------- TAMPILAN DAFTAR ----------
@@ -102,19 +98,27 @@ function renderKartuTPS() {
 
 function renderTabelDaftar() {
   const rows = [];
+
   semuaTPS.forEach(t => {
-    const r = t.riwayat[0];
+    // Riwayat diurutkan dari yang paling lama ke terbaru.
+    const r = t.riwayat?.[t.riwayat.length - 1];
+
+    if (!r) return;
+
     ["basah", "kering"].forEach(j => rows.push(`
       <tr>
         <td>${formatWaktu(r.waktu)}</td>
         <td>${t.id}</td>
         <td>${j === "basah" ? "Basah" : "Kering"}</td>
-        <td>${r[j]}%</td>
+        <td>${formatDesimal(r[j])}%</td>
         <td>${badgeStatus(r[j])}</td>
         <td>${badgeSumber(t)}</td>
       </tr>`));
   });
-  $("tblList").innerHTML = rows.join("");
+
+  $("tblList").innerHTML = rows.length
+    ? rows.join("")
+    : `<tr><td colspan="6" class="tabel-kosong">Belum ada riwayat pembacaan.</td></tr>`;
 }
 
 // ---------- TAMPILAN DETAIL ----------
@@ -133,7 +137,7 @@ function kartuKompartemen(t, jenis) {
       <div class="tiles">
         <div class="tile"><span>Estimasi menuju penuh 100%</span><strong class="${d.estimasiJam < 1 ? "danger" : ""}">${estimasiNilai(d.estimasiJam)}</strong></div>
         <div class="tile"><span>Pembacaan terakhir</span><strong>${formatWaktuPendek(t.diperbarui)}</strong></div>
-        <div class="tile wide"><span>Jarak ketinggian sampah</span><strong>${teksJarak(d.persen)}</strong></div>
+        <div class="tile wide"><span>Ketinggian sampah</span><strong>${teksJarak(d.persen)}</strong></div>
       </div>
     </div>`;
 }
@@ -163,16 +167,22 @@ function renderDetail(t) {
   $("linkRiwayatTPS").href = `riwayat.html?tps=${t.id}`;
 
   const rows = [];
-  t.riwayat.forEach(r => ["basah", "kering"].forEach(j => rows.push(`
-    <tr>
+  
+  (t.riwayat ?? []).forEach(r => {
+    ["basah", "kering"].forEach(j => rows.push(`
+      <tr>
       <td>${formatWaktu(r.waktu)}</td>
       <td>${j === "basah" ? "Basah" : "Kering"}</td>
       <td>${teksJarak(r[j])}</td>
-      <td>${r[j]}%</td>
+      <td>${formatDesimal(r[j])}%</td>
       <td>${badgeStatus(r[j])}</td>
       <td>${badgeSumber(t)}</td>
-    </tr>`)));
-  $("tblDetail").innerHTML = rows.join("");
+    </tr>`));
+});
+
+$("tblDetail").innerHTML = rows.length
+  ? rows.join("")
+  : `<tr><td colspan="6" class="tabel-kosong">Belum ada riwayat pembacaan.</td></tr>`;
 }
 
 // ---------- GRAFIK (Chart.js) ----------
@@ -184,7 +194,7 @@ function garis(nama, data, warna) {
   };
 }
 const ambang = n => ({
-  label: "Ambang penuh 90%", data: Array(n).fill(90),
+  label: "Ambang penuh 85%", data: Array(n).fill(85),
   borderColor: "#ef4444", borderDash: [4, 4], borderWidth: 1, pointRadius: 0, pointHoverRadius: 0,
 });
 
@@ -210,6 +220,7 @@ function buatChart(canvasId, labels, datasets) {
   }));
 }
 
+
 function gambarChart() {
   charts.forEach(c => c.destroy());
   charts = [];
@@ -217,6 +228,7 @@ function gambarChart() {
   if (tpsAktif) {
     const b = ambilSeri(tpsAktif, "basah", rentang);
     const k = ambilSeri(tpsAktif, "kering", rentang);
+
     buatChart("chartDetail", b.labels, [
       garis("Sampah Basah", b.data, "#22a06b"),
       garis("Sampah Kering", k.data, "#3b82f6"),
@@ -226,10 +238,32 @@ function gambarChart() {
   }
 
   ["basah", "kering"].forEach(j => {
-    const labels = ambilSeri(semuaTPS[0], j, rentang).labels;
-    const sets = semuaTPS.map((t, i) => garis(t.id, ambilSeri(t, j, rentang).data, WARNA_TPS[i]));
+    const semuaSeri = semuaTPS.map(t => ({
+      tps: t,
+      seri: ambilSeri(t, j, rentang),
+    }));
+
+    const sumberLabel = semuaSeri.find(
+      item => item.seri.labels.length > 0
+    );
+
+    const labels = sumberLabel?.seri.labels ?? [];
+
+    const sets = semuaSeri.map(({ tps, seri }, i) => {
+      const data = seri.labels.length === labels.length
+        ? seri.data
+        : [];
+
+      return garis(tps.id, data, WARNA_TPS[i]);
+    });
+
     sets.push(ambang(labels.length));
-    buatChart(j === "basah" ? "chartBasah" : "chartKering", labels, sets);
+
+    buatChart(
+      j === "basah" ? "chartBasah" : "chartKering",
+      labels,
+      sets
+    );
   });
 }
 
@@ -256,7 +290,7 @@ function render() {
     $("listChartSub").textContent = `Kapasitas tiap kompartemen pada ketiga TPS · ${formatTanggal(semuaTPS[0].diperbarui)}`;
     $("listLegend").innerHTML =
       semuaTPS.map((t, i) => `<span><i style="background:${WARNA_TPS[i]}"></i>${t.id}</span>`).join("") +
-      `<span><i class="dash" style="--c:#ef4444"></i>Ambang penuh 90%</span>`;
+      `<span><i class="dash" style="--c:#ef4444"></i>Ambang penuh 85%</span>`;
     $("lblBasah").innerHTML = `${IKON.basah} Sampah Basah`;
     $("lblKering").innerHTML = `${IKON.kering} Sampah Kering`;
     $("linkRiwayatSemua").innerHTML = `Lihat semua riwayat ${IKON.kanan}`;
@@ -290,8 +324,17 @@ document.addEventListener("click", e => {
   gambarChart();
 });
 $("btnRefresh").addEventListener("click", muatData);
-$("btnLogout")?.addEventListener("click", () => (window.location.href = "index.html")); // TODO: Firebase signOut
 window.addEventListener("hashchange", render);
 
-$("todayDate").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-muatData();
+$("todayDate").textContent = new Date().toLocaleDateString("id-ID", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+});
+
+if (requireLogin()) {
+  tampilkanUser();
+  $("btnLogout")?.addEventListener("click", logout);
+  muatData();
+}

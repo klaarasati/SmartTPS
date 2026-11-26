@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+.dev.vars
 
 # Firebase service account credentials
 serviceAccountKey.json
@@ -21,3 +22,11 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+# Cloudflare Wrangler local files
+backend/.wrangler/
+
+# Firebase credentials
+backend/secrets/
+service-account.json
+service-account*.json

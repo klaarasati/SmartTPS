@@ -1,33 +1,128 @@
-// ===== session.js — cek login, tampilkan user, dan keluar =====
+
 import { getSesi } from "./tps-data.js";
+import { firebaseConfig } from "./firebase-config.js";
 
-const KEY_SESI = "smarttps_sesi"; // sama dengan yang ditulis auth.js
+const KEY_SESI = "smarttps_sesi";
+const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2";
 
-// Panggil di halaman yang butuh login. Mengembalikan true bila sudah login.
 export function requireLogin() {
   if (getSesi()) return true;
+
   window.location.replace("index.html");
   return false;
 }
 
-export function tampilkanUser() {
+export async function tampilkanUser() {
   const sesi = getSesi();
-  const el = document.getElementById("userEmail");
-  if (sesi?.email && el) el.textContent = sesi.email;
+  if (!sesi) return;
+
+  const namaDefault = "Petugas TPS";
+  const emailDefault = sesi.email || "-";
+
+  function tampilkanIdentitas(nama, email) {
+    const namaFinal = nama || namaDefault;
+    const emailFinal = email || emailDefault;
+
+    // Nama pada semua halaman
+    document.querySelectorAll(".user-name, #userName, #userNama")
+      .forEach(el => el.textContent = namaFinal);
+
+    // Email pada semua halaman
+    document.querySelectorAll(".user-email, #userEmail")
+      .forEach(el => el.textContent = emailFinal);
+
+    // Inisial avatar otomatis dari nama
+    const inisial = namaFinal
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(kata => kata[0].toUpperCase())
+      .join("");
+
+    document.querySelectorAll(".user-avatar")
+      .forEach(el => el.textContent = inisial);
+  }
+
+  // Tampilkan sementara dari sesi
+  tampilkanIdentitas(sesi.nama, sesi.email);
+
+  try {
+    const { initializeApp, getApps } =
+      await import(`${FIREBASE_SDK}/firebase-app.js`);
+
+    const { getAuth, onAuthStateChanged } =
+      await import(`${FIREBASE_SDK}/firebase-auth.js`);
+
+    const { getDatabase, ref, get } =
+      await import(`${FIREBASE_SDK}/firebase-database.js`);
+
+    const app = getApps().length
+      ? getApps()[0]
+      : initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const user = auth.currentUser || await new Promise(resolve => {
+      const unsubscribe = onAuthStateChanged(auth, pengguna => {
+        unsubscribe();
+        resolve(pengguna);
+      });
+    });
+
+    if (!user) return;
+
+    const snapshot = await get(ref(db, `profil/${user.uid}`));
+    const data = snapshot.val();
+
+    tampilkanIdentitas(
+      data?.nama || user.displayName || sesi.nama,
+      data?.email || user.email || sesi.email
+    );
+
+  } catch (error) {
+    console.error("Gagal memuat identitas petugas:", error);
+  }
 }
 
-export function logout() {
-  // TODO Firebase: panggil signOut(auth) bila sesi.mode === "firebase"
-  localStorage.removeItem(KEY_SESI);
-  sessionStorage.removeItem(KEY_SESI);
-  window.location.href = "index.html";
+export async function logout() {
+  const sesi = getSesi();
+
+  try {
+    if (sesi?.mode === "firebase") {
+      const { initializeApp, getApps } =
+        await import(`${FIREBASE_SDK}/firebase-app.js`);
+
+      const { getAuth, signOut } =
+        await import(`${FIREBASE_SDK}/firebase-auth.js`);
+
+      const app = getApps().length
+        ? getApps()[0]
+        : initializeApp(firebaseConfig);
+
+      const auth = getAuth(app);
+
+      await signOut(auth);
+    }
+  } catch (error) {
+    console.error("Gagal mengakhiri sesi Firebase:", error);
+  } finally {
+    localStorage.removeItem(KEY_SESI);
+    sessionStorage.removeItem(KEY_SESI);
+
+    window.location.replace("index.html");
+  }
 }
 
-// Pintu masuk satu baris untuk tiap halaman:
-// cek login → isi email → pasang tombol Keluar → jalankan fungsi awal halaman
 export function mulai(init) {
   if (!requireLogin()) return;
+
   tampilkanUser();
-  document.getElementById("btnLogout")?.addEventListener("click", logout);
+
+  ["btnLogout", "btnLogoutProfil"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("click", logout);
+});
+
   init();
 }
