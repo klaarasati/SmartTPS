@@ -35,18 +35,25 @@
       </nav>
 
       <div class="sidebar-bottom">
-        <a href="profil.html" class="user-card">
-  <div class="user-avatar">PT</div>
-  <div>
-    <div class="user-name" id="userName">Petugas TPS</div>
-    <div class="user-email" id="userEmail">petugas@smarttps.id</div>
-  </div>
-</a>
-        <button class="logout" id="btnLogout">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
-          Keluar
-        </button>
-      </div>
+  <a href="profil.html" class="user-card">
+    <div class="avatar user-avatar">PC</div>
+    <div class="user-info">
+      <div class="user-name" id="userName">Putri Chan</div>
+      <div class="user-email" id="userEmail">-</div>
+    </div>
+  </a>
+
+  <button class="logout" id="btnLogout">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <path d="m16 17 5-5-5-5"/>
+      <path d="M21 12H9"/>
+    </svg>
+    Keluar
+  </button>
+</div>
     </aside>
 
     <!-- ===== MAIN ===== -->
@@ -62,7 +69,7 @@
             <span class="ico" style="--icon:url(../assets/icons/notifikasi.svg)"></span>
             <span class="notif-dot" id="notifDot" hidden></span>
           </a>
-          <a href="profil.html" class="avatar" aria-label="Profil">PT</a>
+          <a href="profil.html" class="avatar user-avatar" id="headerAvatar" aria-label="Profil">PC</a>
         </div>
       </header>
 

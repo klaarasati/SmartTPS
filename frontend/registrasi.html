@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi · SMART TPS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body class="login-page">
+<main class="login-layout">
+
+    <!-- PANEL MEREK -->
+    <aside class="brand-panel">
+        <span class="circle c1"></span>
+        <span class="circle c2"></span>
+
+        <div class="login-brand">
+            <span class="brand-mark">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0B3D2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 19c0-8 5-14 14-14 0 9-5 14-13 14"/>
+                    <path d="M5 19c3-4 6-7 10-9"/>
+                </svg>
+            </span>
+            <div>
+                <strong>SmartTPS</strong>
+                <small>Smart Waste Operations</small>
+            </div>
+        </div>
+
+        <div class="brand-copy">
+            <h2>Kelola Sampah,<br>Jaga Lingkungan<br>Bersama</h2>
+            <p>Pemantauan yang lebih jelas.<br>Lingkungan yang lebih terjaga.</p>
+        </div>
+
+        <svg class="brand-art" viewBox="0 0 240 120" role="img" aria-label="Ilustrasi tempat sampah">
+            <ellipse cx="120" cy="108" rx="100" ry="8" fill="#F1E7CF"/>
+            <path d="M40 100c-8-14-6-30 4-42 2 14 6 26 4 42z" fill="#6FA37E"/>
+            <path d="M200 100c8-14 6-30-4-42-2 14-6 26-4 42z" fill="#6FA37E"/>
+            <rect x="72" y="36" width="48" height="68" rx="5" fill="#3E8FD0"/>
+            <rect x="68" y="28" width="56" height="12" rx="4" fill="#2F7BBA"/>
+            <rect x="128" y="46" width="44" height="58" rx="5" fill="#E2A978"/>
+            <rect x="124" y="38" width="52" height="12" rx="4" fill="#CF9262"/>
+            <text x="96" y="78" font-size="20" text-anchor="middle" fill="#FFFFFF" opacity="0.75">♻</text>
+            <text x="150" y="82" font-size="18" text-anchor="middle" fill="#FFFFFF" opacity="0.75">♻</text>
+        </svg>
+
+        <p class="brand-foot">© 2026 SmartTPS • Sistem Monitoring TPS • Kelompok 7</p>
+    </aside>
+
+    <!-- FORM REGISTRASI -->
+    <section class="form-area">
+        <div class="login-card">
+
+            <h1>Daftar<br>Petugas SmartTPS</h1>
+            <p class="lead">Buat akun untuk mengakses<br>sistem monitoring TPS.</p>
+
+            <form id="registrasiForm" novalidate>
+
+                <div class="field">
+                    <label for="nama">Nama Petugas</label>
+                    <input type="text" id="nama"
+                        placeholder="Masukkan nama lengkap"
+                        autocomplete="name" required>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email"
+                        placeholder="Masukkan email Anda"
+                        autocomplete="email" required>
+                </div>
+
+                <div class="field">
+    <label for="telepon">Nomor HP (Telegram)</label>
+    <input
+        type="tel"
+        id="telepon"
+        placeholder="Contoh: 081234567890"
+        autocomplete="tel"
+        required
+    >
+</div>
+
+<div class="field">
+    <label for="password">Kata sandi</label>
+    <div class="password-wrapper">
+        <input
+            type="password"
+            id="password"
+            placeholder="Masukkan kata sandi"
+            autocomplete="new-password"
+            required
+        >
+        <button type="button" class="toggle-password"
+            data-target="password" aria-label="Tampilkan kata sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<div class="field">
+    <label for="konfirmasi">Konfirmasi kata sandi</label>
+    <div class="password-wrapper">
+        <input
+            type="password"
+            id="konfirmasi"
+            placeholder="Ulangi kata sandi"
+            autocomplete="new-password"
+            required
+        >
+        <button type="button" class="toggle-password"
+            data-target="konfirmasi" aria-label="Tampilkan kata sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<div class="field">
+    <label for="konfirmasi">Konfirmasi kata sandi</label>
+    <div class="password-wrapper">
+        <input
+            type="password"
+            id="konfirmasi"
+            placeholder="Ulangi kata sandi"
+            autocomplete="new-password"
+            required
+        >
+        <button type="button" class="toggle-password" data-target="konfirmasi" aria-label="Tampilkan kata sandi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+                <button type="submit" class="btn-login" id="daftarBtn">
+                    Daftar
+                </button>
+
+                <p class="form-error" id="pesan" role="alert" hidden></p>
+
+            </form>
+
+            <p style="text-align:center; margin-top:20px; font-size:14px;">
+                Sudah memiliki akun?
+                <a href="index.html">Masuk</a>
+            </p>
+
+        </div>
+    </section>
+
+</main>
+
+<script type="module" src="js/registrasi.js"></script>
+</body>
+</html>
