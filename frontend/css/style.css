@@ -206,3 +206,26 @@ ul { list-style: none; }
     a.avatar {
       text-decoration: none;
     }
+
+    /* ===== Penyeragaman tampilan antar halaman ===== */
+
+/* 1. Sisakan ruang scrollbar di semua halaman, supaya posisi
+      tidak bergeser antara halaman pendek dan panjang */
+html { scrollbar-gutter: stable; }
+
+/* 2. Avatar di kartu user sidebar: ukuran sama di semua halaman,
+      baik HTML-nya memakai class "avatar" maupun tidak */
+.user-card .user-avatar {
+  width: 28px; height: auto;
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 0; background: none;
+  font-size: 11px; font-weight: 600; opacity: .9;
+}
+/* Sembunyikan teks identitas sampai nama dari penyimpanan terpasang
+   (mencegah kedip "Petugas TPS") */
+html:not(.identitas-siap) .user-name,
+html:not(.identitas-siap) .user-email,
+html:not(.identitas-siap) .user-avatar {
+  color: transparent;
+}

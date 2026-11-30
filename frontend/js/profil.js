@@ -1,5 +1,5 @@
 
-import { mulai, logout } from "./session.js";
+import { mulai, logout, perbaruiIdentitasTersimpan } from "./session.js";
 import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 
 const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2";
@@ -328,6 +328,7 @@ document.getElementById("formAkun").addEventListener("submit", async (e) => {
 
         // Perbarui sesi
         simpanNamaSesi(nama);
+        perbaruiIdentitasTersimpan(email, nama);
 
         // Perbarui tampilan profil
         document.getElementById("profileName").textContent = nama;
