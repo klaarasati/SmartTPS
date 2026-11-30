@@ -137,7 +137,11 @@ function kartuKompartemen(t, jenis) {
       <div class="tiles">
         <div class="tile"><span>Estimasi menuju penuh 100%</span><strong class="${d.estimasiJam < 1 ? "danger" : ""}">${estimasiNilai(d.estimasiJam)}</strong></div>
         <div class="tile"><span>Pembacaan terakhir</span><strong>${formatWaktuPendek(t.diperbarui)}</strong></div>
-        <div class="tile wide"><span>Ketinggian sampah</span><strong>${teksJarak(d.persen)}</strong></div>
+        <div class="tile"><span>Ketinggian sampah</span><strong>${teksJarak(d.persen)}</strong></div>
+        <div class="tile">
+          <span>Total Volume Tempat Sampah</span>
+          <b>16,38 Liter</b>
+        </div>
       </div>
     </div>`;
 }

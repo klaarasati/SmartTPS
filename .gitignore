@@ -30,3 +30,5 @@ backend/.wrangler/
 backend/secrets/
 service-account.json
 service-account*.json
+
+.wrangler/

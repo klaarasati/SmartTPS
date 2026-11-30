@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://127.0.0.1:8787";
+const API_BASE_URL = "https://smarttps-backend.aisyahnurulwafa2.workers.dev";
 
 async function requestAPI(path, options = {}) {
   let response;
