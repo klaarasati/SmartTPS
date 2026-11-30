@@ -12,6 +12,7 @@ import {
 import { jalankanSimulasiTPS } from "../simulator/tpsSimulator.js";
 import { jalankanSimulasiPemilahan } from "../services/pemilahanSimulator.js";
 import { handleTelegramStatus } from "../routes/telegramRoutes.js";
+import { kirimPesanTelegram } from "../services/telegramService.js";
 import { deteksiPerubahanKapasitas } from "../services/notifikasiKapasitasDetector.js";
 
 import { hitungPertumbuhanTPS } from "../services/pertumbuhanService.js";
@@ -569,6 +570,52 @@ if (request.method === "PATCH" && cocokMekanisme) {
     );
   }
 }
+
+
+    // Mengirim pesan percobaan Telegram
+    if (
+      url.pathname === "/api/telegram/test" &&
+      request.method === "POST"
+    ) {
+      if (!isAdminRequest(request, env)) {
+        return Response.json(
+          { success: false, message: "Akses ditolak" },
+          { status: 401 }
+        );
+      }
+
+      try {
+        const pesan =
+          "🔔 <b>SmartTPS - Tes Notifikasi</b>\n\n" +
+          "Notifikasi Telegram berhasil terhubung " +
+          "ke backend SmartTPS.\n\n" +
+          `Waktu pengujian: ${new Date().toLocaleString("id-ID", {
+            timeZone: "Asia/Jakarta",
+          })}`;
+
+        const hasil = await kirimPesanTelegram(env, pesan);
+
+        return Response.json({
+          success: true,
+          message: "Pesan percobaan berhasil dikirim ke Telegram.",
+          data: {
+            message_id: hasil.result.message_id,
+          },
+        });
+      } catch (error) {
+        console.error("Gagal mengirim tes Telegram:", error.message);
+
+        return Response.json(
+          {
+            success: false,
+            message: "Gagal mengirim pesan percobaan Telegram.",
+            detail: error.message,
+          },
+          { status: 500 }
+        );
+      }
+    }
+
     // Status koneksi Telegram Bot
 if (
   url.pathname === "/api/telegram/status" &&

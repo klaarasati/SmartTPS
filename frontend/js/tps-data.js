@@ -351,6 +351,32 @@ export function ambilSeri(tps, jenis, rentang) {
     return { labels, data: nilai };
   }
 
+    // ---------- 12 JAM ----------
+  if (String(rentang) === "12") {
+    const labels = [];
+    const nilai = [];
+
+    for (let i = 11; i >= 0; i--) {
+      const waktu = new Date(sekarang);
+      waktu.setHours(waktu.getHours() - i);
+
+      const awal = waktu.getTime();
+      const akhir = awal + 60 * 60 * 1000;
+
+      labels.push(
+        waktu.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).replace(".", ":")
+      );
+
+      nilai.push(ambilDataDalamInterval(awal, akhir));
+    }
+
+    return { labels, data: nilai };
+  }
+
   // ---------- 24 JAM ----------
   if (String(rentang) === "24") {
     const labels = [];
