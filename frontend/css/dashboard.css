@@ -1,7 +1,7 @@
 /* ===== dashboard.css — khusus halaman Beranda ===== */
 
 /* Kartu ringkasan */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 .stat-card { padding: 20px 22px; }
 .stat-top { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .stat-icon {

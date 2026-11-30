@@ -43,8 +43,7 @@ ul { list-style: none; }
 /* ===== Layout ===== */
 .app { display: flex; min-height: 100vh; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.content { padding: 24px 32px 40px; max-width: 1280px; width: 100%; }
-
+.content { padding: 24px 32px 40px; max-width: none; width: 100%; }
 /* ===== Ikon dari folder assets/icons (bisa diwarnai lewat currentColor) ===== */
 .ico {
   display: inline-block;
