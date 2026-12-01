@@ -77,13 +77,50 @@ try {
     console.error("Cron simulasi pemilahan gagal:", error.message);
   }
 
+
   // 4. Mendeteksi perubahan status kapasitas TPS
   try {
     const hasilNotifikasi = await deteksiPerubahanKapasitas(env);
+
     console.log(
       "Hasil deteksi notifikasi kapasitas:",
       JSON.stringify(hasilNotifikasi)
     );
+
+    // Mengirim Telegram hanya jika ada perubahan status naik
+    for (const item of hasilNotifikasi.hasil ?? []) {
+      if (!item.notifikasi_dibuat) {
+        continue;
+      }
+
+      const statusLabel =
+        item.status_sekarang === "hampir_penuh"
+          ? "Hampir Penuh"
+          : "Penuh";
+
+      const pesan = `
+🔔 <b>SmartTPS - ${statusLabel}</b>
+
+TPS: <b>${item.tps}</b>
+Kompartemen: <b>${item.kompartemen}</b>
+Status: <b>${statusLabel}</b>
+Waktu: ${new Date().toLocaleString("id-ID", {
+  timeZone: "Asia/Jakarta",
+})}
+      `;
+
+      try {
+        await kirimPesanTelegram(env, pesan);
+        console.log(
+          `Telegram berhasil dikirim: ${item.tps} - ${item.kompartemen}`
+        );
+      } catch (error) {
+        console.error(
+          `Telegram gagal dikirim untuk ${item.tps}:`,
+          error.message
+        );
+      }
+    }
   } catch (error) {
     console.error(
       "Cron deteksi notifikasi kapasitas gagal:",
@@ -655,7 +692,38 @@ if (
 
       return await handleTandaiNotifikasiDibaca(env, id);
     }
+// Endpoint khusus untuk tes perubahan status notifikasi kapasitas
+if (
+  url.pathname === "/api/test-status-notifikasi" &&
+  request.method === "POST"
+) {
+  if (!isAdminRequest(request, env)) {
+    return Response.json(
+      { success: false, message: "Akses ditolak" },
+      { status: 401 }
+    );
+  }
 
+  try {
+    await updateFirebaseData(
+      env,
+      "status_notifikasi_kapasitas/TPS-02/basah",
+      { status: "normal" }
+    );
+
+    return Response.json({
+      success: true,
+      message: "Status pembanding notifikasi TPS-02 basah berhasil diatur menjadi normal."
+    });
+  } catch (error) {
+    console.error("Gagal mengatur status pembanding:", error.message);
+
+    return Response.json(
+      { success: false, message: error.message },
+      { status: 500 }
+    );
+  }
+}
     // 7. Endpoint tidak ditemukan
         return Response.json(
       {

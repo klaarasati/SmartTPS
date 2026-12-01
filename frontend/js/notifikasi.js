@@ -1,122 +1,197 @@
-// ===== notifikasi.js — logika halaman Notifikasi =====
-// Sementara data dummy. Nanti ganti getNotifikasi() dan simpanDibaca() dengan fetch() ke backend:
-//   GET   /api/notifikasi
-//   PATCH /api/notifikasi/{id}/dibaca      (atau /api/notifikasi/dibaca untuk semua)
-// Isi notifikasi (kapan TPS dianggap penuh, urutan prioritas) ditentukan backend.
+
+// ===== notifikasi.js — Halaman Notifikasi SmartTPS =====
+
 import { IKON, formatWaktuPendek } from "./tps-data.js";
 import { requireLogin, tampilkanUser, logout } from "./session.js";
+import { apiGet, apiPatch } from "./api.js";
 
-const KEY_DIBACA = "smarttps_notif_dibaca";
-
-// ---------- DATA DUMMY (sesuai angka di Beranda) ----------
-const DATA_NOTIFIKASI = [
-  { id: "n1", tipe: "penuh", judul: "TPS-02 penuh",
-    isi: "Kapasitas sampah basah mencapai 93%. Segera lakukan pengangkutan.",
-    tps: "TPS-02", sumber: "Simulasi", waktu: "2026-11-21T10:20:00",
-    link: "pengangkutan.html", dibaca: false },
-  { id: "n2", tipe: "hampir", judul: "TPS-01 hampir penuh",
-    isi: "Kapasitas sampah basah 78%. Jadwalkan pengangkutan.",
-    tps: "TPS-01", sumber: "Sensor IoT", waktu: "2026-11-21T10:24:00",
-    link: "monitoring.html", dibaca: false },
-  { id: "n3", tipe: "pengingat", judul: "Pengingat pengangkutan",
-    isi: "Tinjau TPS-02 sebagai prioritas pertama pada daftar pengangkutan.",
-    tps: "TPS-02", sumber: "Simulasi", waktu: "2026-11-21T10:20:00",
-    link: "pengangkutan.html", dibaca: false },
-  { id: "n4", tipe: "sensor", judul: "Gangguan sensor teratasi",
-    isi: "Contoh kejadian sensor bermasalah. Sensor telah kembali terhubung.",
-    tps: "TPS-01", sumber: "Sensor IoT", waktu: "2026-11-21T08:20:00",
-    link: "monitoring.html", dibaca: true },
-  { id: "n5", tipe: "koneksi", judul: "Perangkat kembali terhubung",
-    isi: "Contoh kejadian perangkat terputus. Perangkat kini terhubung kembali.",
-    tps: "TPS-01", sumber: "Sensor IoT", waktu: "2026-11-21T08:15:00",
-    link: "monitoring.html", dibaca: true },
-  { id: "n6", tipe: "sukses", judul: "Data berhasil diperbarui",
-    isi: "Data kapasitas terbaru tersedia untuk ditinjau.",
-    tps: "TPS-01", sumber: "Sensor IoT", waktu: "2026-11-21T08:10:00",
-    link: "monitoring.html", dibaca: true },
-];
+// ---------- KONFIGURASI ----------
 
 const IKON_TIPE = {
-  penuh: IKON.alert, hampir: IKON.alert, pengingat: IKON.kanan,
-  sensor: IKON.chip, koneksi: IKON.refresh, sukses: IKON.cek,
+  penuh: IKON.alert,
+  hampir: IKON.alert,
+  kapasitas: IKON.alert,
+  pengingat: IKON.kanan,
+  sensor: IKON.chip,
+  koneksi: IKON.refresh,
+  sukses: IKON.cek,
 };
 
-// ---------- DATA (nanti diganti fetch) ----------
-function bacaDibaca() {
-  try { return new Set(JSON.parse(localStorage.getItem(KEY_DIBACA)) ?? []); } catch { return new Set(); }
-}
-function simpanDibaca(ids) {
-  const set = bacaDibaca();
-  ids.forEach(id => set.add(id));
-  localStorage.setItem(KEY_DIBACA, JSON.stringify([...set]));
-}
-async function getNotifikasi() {
-  const set = bacaDibaca();
-  return DATA_NOTIFIKASI.map(n => ({ ...n, dibaca: n.dibaca || set.has(n.id) }));
-}
+const $ = (id) => document.getElementById(id);
 
 // ---------- STATE ----------
-const $ = (id) => document.getElementById(id);
+
 let semua = [];
-let tabAktif = "semua";   // "semua" | "belum"
-let filterTps = "semua";  // "semua" | "TPS-01" | ...
+let tabAktif = "semua";
+let filterTps = "semua";
+
+// ---------- AMBIL DATA BACKEND ----------
+
+async function getNotifikasi() {
+  const respons = await apiGet("/api/notifikasi");
+
+  if (!respons.success || !Array.isArray(respons.data)) {
+    throw new Error("Data notifikasi tidak dapat dibaca.");
+  }
+
+  return respons.data.map((n) => {
+    const kategori = String(n.kategori || "").toLowerCase();
+    const statusPenuh = String(n.judul || "").toLowerCase();
+
+    let tipe = "kapasitas";
+
+    if (statusPenuh.includes("hampir")) {
+      tipe = "hampir";
+    } else if (statusPenuh.includes("penuh")) {
+      tipe = "penuh";
+    } else if (kategori === "sensor") {
+      tipe = "sensor";
+    } else if (kategori === "koneksi") {
+      tipe = "koneksi";
+    } else if (kategori === "sukses") {
+      tipe = "sukses";
+    }
+
+    return {
+      id: n.id,
+      tipe,
+      judul: n.judul || "Notifikasi SmartTPS",
+      isi: n.pesan || "-",
+      tps: n.id_tps || "-",
+      sumber: "SmartTPS",
+      waktu: n.waktu,
+      link: "monitoring.html",
+      dibaca: n.dibaca === true,
+    };
+  });
+}
 
 // ---------- RENDER ----------
+
 function render() {
-  const belum = semua.filter(n => !n.dibaca).length;
+  const belum = semua.filter((n) => !n.dibaca).length;
+
   $("cntSemua").textContent = semua.length;
   $("cntBelum").textContent = belum;
   $("notifDot").hidden = belum === 0;
   $("btnTandaiSemua").disabled = belum === 0;
 
-  const tampil = semua.filter(n =>
-    (tabAktif === "semua" || !n.dibaca) && (filterTps === "semua" || n.tps === filterTps)
+  const tampil = semua.filter(
+    (n) =>
+      (tabAktif === "semua" || !n.dibaca) &&
+      (filterTps === "semua" || n.tps === filterTps)
   );
 
   if (tampil.length === 0) {
-    $("notifList").innerHTML = `<li class="card state-msg">Tidak ada notifikasi.</li>`;
+    $("notifList").innerHTML =
+      `<li class="card state-msg">Tidak ada notifikasi.</li>`;
     return;
   }
 
-  $("notifList").innerHTML = tampil.map(n => `
-    <li class="notif-item ${n.dibaca ? "dibaca" : ""}">
-      <span class="notif-icon ${n.tipe}">${IKON_TIPE[n.tipe]}</span>
-      <div class="notif-body">
-        <div class="notif-title">${n.judul}</div>
-        <div class="notif-desc">${n.isi}</div>
-        <div class="notif-meta">${n.tps} · ${n.sumber} · ${formatWaktuPendek(n.waktu)}</div>
-      </div>
-      <div class="notif-actions">
-        <span class="badge badge-status ${n.dibaca ? "baca" : "baru"}">${n.dibaca ? "Dibaca" : "Belum Dibaca"}</span>
-        <a href="${n.link}" class="btn-light" data-id="${n.id}">Lihat Detail</a>
-      </div>
-    </li>`).join("");
+  $("notifList").innerHTML = tampil
+    .map(
+      (n) => `
+      <li class="notif-item ${n.dibaca ? "dibaca" : ""}">
+        <span class="notif-icon ${n.tipe}">
+          ${IKON_TIPE[n.tipe] || IKON.alert}
+        </span>
+
+        <div class="notif-body">
+          <div class="notif-title">${n.judul}</div>
+          <div class="notif-desc">${n.isi}</div>
+          <div class="notif-meta">
+            ${n.tps} · ${n.sumber} · ${formatWaktuPendek(n.waktu)}
+          </div>
+        </div>
+
+        <div class="notif-actions">
+          <span class="badge badge-status ${n.dibaca ? "baca" : "baru"}">
+            ${n.dibaca ? "Dibaca" : "Belum Dibaca"}
+          </span>
+
+          <a href="${n.link}" class="btn-light" data-id="${n.id}">
+            Lihat Detail
+          </a>
+        </div>
+      </li>
+    `
+    )
+    .join("");
 }
 
+// ---------- TOAST ----------
+
 let timerToast;
+
 function toast(teks) {
   const el = $("toast");
   el.textContent = teks;
   el.hidden = false;
+
   clearTimeout(timerToast);
-  timerToast = setTimeout(() => (el.hidden = true), 2500);
+
+  timerToast = setTimeout(() => {
+    el.hidden = true;
+  }, 2500);
 }
 
-// ---------- AKSI ----------
-function tandaiDibaca(ids) {
-  simpanDibaca(ids);
-  semua = semua.map(n => (ids.includes(n.id) ? { ...n, dibaca: true } : n));
+// ---------- TANDAI SATU NOTIFIKASI ----------
+
+async function tandaiDibaca(id) {
+  const notifikasi = semua.find((n) => n.id === id);
+
+  if (!notifikasi || notifikasi.dibaca) return;
+
+  await apiPatch(
+    `/api/notifikasi/${encodeURIComponent(id)}/dibaca`,
+    {}
+  );
+
+  semua = semua.map((n) =>
+    n.id === id ? { ...n, dibaca: true } : n
+  );
+
+  render();
 }
+
+// ---------- TANDAI SEMUA NOTIFIKASI ----------
+
+async function tandaiSemuaDibaca() {
+  const tombol = $("btnTandaiSemua");
+
+  try {
+    tombol.disabled = true;
+
+    await apiPatch("/api/notifikasi/dibaca-semua", {});
+
+    semua = semua.map((n) => ({
+      ...n,
+      dibaca: true,
+    }));
+
+    render();
+    toast("Semua notifikasi ditandai sudah dibaca.");
+  } catch (error) {
+    console.error("Gagal menandai semua:", error);
+    toast("Gagal memperbarui notifikasi.");
+    tombol.disabled = false;
+  }
+}
+
+// ---------- EVENT ----------
 
 function pasangEvent() {
-  document.querySelectorAll(".tab").forEach(btn => {
+  document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       tabAktif = btn.dataset.tab;
-      document.querySelectorAll(".tab").forEach(b => {
+
+      document.querySelectorAll(".tab").forEach((b) => {
         const aktif = b === btn;
+
         b.classList.toggle("active", aktif);
         b.setAttribute("aria-selected", String(aktif));
       });
+
       render();
     });
   });
@@ -126,39 +201,56 @@ function pasangEvent() {
     render();
   });
 
-  $("btnTandaiSemua").addEventListener("click", () => {
-    tandaiDibaca(semua.filter(n => !n.dibaca).map(n => n.id));
-    render();
-    toast("Semua notifikasi ditandai sudah dibaca");
-  });
+  $("btnTandaiSemua").addEventListener("click", tandaiSemuaDibaca);
 
-  // "Lihat Detail": tandai dibaca dulu, lalu pindah halaman (default link)
-  $("notifList").addEventListener("click", (e) => {
+  $("notifList").addEventListener("click", async (e) => {
     const link = e.target.closest("a[data-id]");
-    if (link) simpanDibaca([link.dataset.id]);
+
+    if (!link) return;
+
+    e.preventDefault();
+
+    try {
+      await tandaiDibaca(link.dataset.id);
+      window.location.href = link.href;
+    } catch (error) {
+      console.error("Gagal menandai notifikasi:", error);
+      toast("Gagal memperbarui status notifikasi.");
+    }
   });
 }
 
 // ---------- INIT ----------
+
 async function init() {
   $("todayDate").textContent = new Date().toLocaleDateString("id-ID", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
 
-  $("notifList").innerHTML = `<li class="state-msg">Memuat notifikasi…</li>`;
+  $("notifList").innerHTML =
+    `<li class="state-msg">Memuat notifikasi...</li>`;
+
   try {
     semua = await getNotifikasi();
     render();
-  } catch (err) {
-    console.error("Gagal memuat notifikasi:", err);
+  } catch (error) {
+    console.error("Gagal memuat notifikasi:", error);
+
     $("notifList").innerHTML = `
       <li class="card state-msg">
         <p>Notifikasi gagal dimuat. Periksa koneksi, lalu coba lagi.</p>
         <button class="btn-dark" id="btnCoba">Coba lagi</button>
-      </li>`;
+      </li>
+    `;
+
     $("btnCoba").addEventListener("click", init);
   }
 }
+
+// ---------- MULAI ----------
 
 if (requireLogin()) {
   tampilkanUser();
