@@ -32,3 +32,5 @@ service-account.json
 service-account*.json
 
 .wrangler/
+
+.pio/
