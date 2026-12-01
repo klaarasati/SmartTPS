@@ -1,9 +1,21 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "smarttps-backend",
-  "main": "src/index.js",
-  "compatibility_date": "2026-11-21",
-  "triggers": {
-    "crons": ["* * * * *"]
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "smarttps-backend",
+	"main": "src/index.js",
+	"compatibility_date": "2026-11-21",
+	"keep_vars": true,
+	"triggers": {
+		"crons": [
+			"* * * * *"
+		]
+	},
+	"observability": {
+		"logs": {
+			"enabled": true
+		}
+	},
+	"vars": {
+		"ADMIN_API_KEY": "a720020d8e2f478a9cd303bb5cf70f03",
+		"TELEGRAM_CHAT_ID": "1092031833"
+	}
 }
