@@ -15,6 +15,10 @@ import { handleTelegramStatus } from "../routes/telegramRoutes.js";
 import { kirimPesanTelegram } from "../services/telegramService.js";
 import { deteksiPerubahanKapasitas } from "../services/notifikasiKapasitasDetector.js";
 
+import { handleHealth } from "../routes/healthRoutes.js";
+import { handleGetTPS } from "../routes/tpsRoutes.js";
+import { handlePostSensorTPS01 } from "../routes/sensorRoutes.js";
+
 import { hitungPertumbuhanTPS } from "../services/pertumbuhanService.js";
 import { hitungPrediksiTPS } from "../services/prediksiService.js";
 import { hitungPrioritasTPS } from "../services/prioritasService.js";
@@ -164,6 +168,14 @@ async fetch(request, env, ctx) {
     if (url.pathname === "/api/health" && request.method === "GET") {
       return handleHealth(request);
     }
+
+    // POST data sensor TPS-01
+    if (
+      url.pathname === "/api/sensor/tps-01" &&
+      request.method === "POST"
+    ) {
+     return handlePostSensorTPS01(request, env);
+ }
 
     // 2. Membaca data TPS
     if (url.pathname === "/api/tps" && request.method === "GET") {
