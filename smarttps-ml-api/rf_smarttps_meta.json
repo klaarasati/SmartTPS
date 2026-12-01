@@ -1,0 +1,21 @@
+{
+  "model_name": "RandomForestRegressor",
+  "target": "y_next60",
+  "target_description": "Prediksi persentase keterisian sampah 60 menit ke depan",
+  "prediction_horizon_minutes": 60,
+  "capacity_liters": 8.19,
+  "lookup_tolerance_minutes": 3,
+  "features": [
+    "v_now",
+    "v_lag15",
+    "v_lag30",
+    "v_lag60",
+    "slope_60",
+    "hour_jkt",
+    "is_weekend",
+    "tps_id_TPS-02",
+    "tps_id_TPS-03",
+    "kompartemen_basah",
+    "kompartemen_kering"
+  ]
+}

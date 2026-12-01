@@ -4,6 +4,8 @@ import {
   formatDesimal, formatWaktu, formatDurasi, IKON,
 } from "./tps-data.js";
 
+import { renderPrediksiML } from "./ml-prediksi.js";
+
 const $ = id => document.getElementById(id);
 const WARNA_TPS = ["#22a06b", "#3b82f6", "#8b5cf6"]; // TPS-01, 02, 03
 const nama = j => (j === "basah" ? "Sampah Basah" : "Sampah Kering");
@@ -263,6 +265,7 @@ async function init() {
   );
 
   render();
+  renderPrediksiML();
 }
 
 init();
