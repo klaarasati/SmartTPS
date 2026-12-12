@@ -33,9 +33,6 @@ import {
   writeFirebaseData,
 } from "../firebase/firebaseDatabase.js";
 
-import { handleHealth } from "../routes/healthRoutes.js";
-import { handleGetTPS } from "../routes/tpsRoutes.js";
-
 import {
   handleGetNotifikasi,
   handleTandaiNotifikasiDibaca,

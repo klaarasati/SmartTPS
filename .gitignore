@@ -34,3 +34,14 @@ service-account*.json
 .wrangler/
 
 .pio/
+
+# Python dependencies and virtual environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Python cache and test files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

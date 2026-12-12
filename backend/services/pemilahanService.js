@@ -168,6 +168,7 @@ export async function perbaruiMekanismePemilahan(env, tpsId, data) {
     throw new Error("Tidak ada status mekanisme yang diperbarui.");
   }
 
+  pembaruan.waktu_update_terakhir = new Date().toISOString();
   await updateFirebaseData(
     env,
     `pemilahan/${tpsId}/mekanisme`,
