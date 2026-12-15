@@ -7,6 +7,7 @@ const API = {
   prediksi: "/api/prediksi",
   prioritas: "/api/prioritas",
   pengangkutan: "/api/pengangkutan",
+  ringkasanMonitoring: "/api/ringkasan-monitoring",
   riwayatMonitoring: "/api/riwayat-monitoring",
 };
 
@@ -95,6 +96,27 @@ const waktuTerbaru = (...waktu) => {
   return new Date(Math.max(...valid.map(d => d.getTime()))).toISOString();
 };
 
+const BATAS_WAKTU_AKTIF_MS = 45 * 1000;
+
+function getStatusKoneksi(data) {
+  const waktuSensor = data?.waktu_update_terakhir;
+
+  if (!waktuSensor) return "tidak_aktif";
+
+  const timestampSensor = new Date(waktuSensor).getTime();
+
+  if (!Number.isFinite(timestampSensor)) {
+    return "tidak_aktif";
+  }
+
+  const selisihWaktu = Date.now() - timestampSensor;
+
+  return selisihWaktu >= 0 &&
+    selisihWaktu <= BATAS_WAKTU_AKTIF_MS
+      ? "aktif"
+      : "tidak_aktif";
+}
+
 function ambilPrioritas(prioritas, tpsId) {
   return (prioritas?.hasil ?? []).find(item => item.tps_id === tpsId);
 }
@@ -163,9 +185,9 @@ function petakanTPS(
   pertumbuhan,
   prediksi,
   prioritas,
-  timestamp,
-  riwayatMonitoring
-) {
+  timestamp
+)
+{
   const kompartemen = data?.kompartemen ?? {};
   const pertumbuhanTPS = pertumbuhan?.hasil?.[tpsId] ?? {};
   const prediksiTPS = prediksi?.hasil?.[tpsId] ?? {};
@@ -199,18 +221,23 @@ function petakanTPS(
   tpsId === "TPS-01" ? "iot" : "simulasi";
 
   return {
-    id: tpsId,
-    nama: data?.nama ?? "Tempat Penampungan Sementara",
-    sumber: sumberFrontend,
+  id: tpsId,
+  nama: data?.nama ?? "Tempat Penampungan Sementara",
+  sumber: sumberFrontend,
+
+  statusKoneksi:
+    sumberFrontend === "iot"
+      ? getStatusKoneksi(data)
+      : "simulasi",
     infoSumber:
       sumberFrontend === "iot"
         ? "ESP32 + sensor ultrasonik · Firebase RTDB"
         : "Simulasi backend · Firebase RTDB",
 
     diperbarui: waktuTerbaru(
-      kompartemen.basah?.waktu_update_terakhir,
-      kompartemen.kering?.waktu_update_terakhir,
-      timestamp
+      data?.kompartemen?.basah?.waktu_update_terakhir,
+      data?.kompartemen?.kering?.waktu_update_terakhir,
+      data?.waktu_update_terakhir
     ),
 
     basah,
@@ -226,13 +253,11 @@ function petakanTPS(
 
     // Hanya menyimpan pembacaan aktual yang tersedia.
     // Riwayat lengkap menunggu endpoint riwayat pembacaan.
-    riwayat:
-  riwayatMonitoring?.hasil?.find(
-    (item) => item.tps_id === tpsId
-  )?.riwayat ?? [],
-  seri: { basah: [], kering: [] },
+    riwayat: [],
+    seri: { basah: [], kering: [] },
   };
 }
+
 
 export async function getDataTPS() {
   const hasil = await Promise.allSettled([
@@ -240,7 +265,6 @@ export async function getDataTPS() {
     apiGet(API.pertumbuhan),
     apiGet(API.prediksi),
     apiGet(API.prioritas),
-    apiGet(API.riwayatMonitoring),
   ]);
 
   const responsTPS = hasil[0];
@@ -256,10 +280,6 @@ export async function getDataTPS() {
     hasil[2].status === "fulfilled" ? hasil[2].value : null;
   const dataPrioritas =
     hasil[3].status === "fulfilled" ? hasil[3].value : null;
-  const dataRiwayatMonitoring =
-  hasil[4].status === "fulfilled"
-    ? hasil[4].value
-    : null;
 
   DATA_TPS = daftarTPS
     .filter(id => dataTPS[id])
@@ -270,12 +290,10 @@ export async function getDataTPS() {
         dataPertumbuhan,
         dataPrediksi,
         dataPrioritas,
-        responsTPS.value?.timestamp,
-        dataRiwayatMonitoring
+        responsTPS.value?.timestamp
       )
     );
 
-  // Urutan TPS mengikuti hasil pengurutan backend.
   const urutanPrioritas = new Map(
     (dataPrioritas?.hasil ?? []).map((item, index) => [
       item.tps_id,
@@ -293,6 +311,43 @@ export async function getDataTPS() {
     tps: DATA_TPS,
     prioritas: dataPrioritas?.hasil ?? [],
   };
+}
+
+export async function getRingkasanMonitoringTPS(tpsList = DATA_TPS) {
+  const respons = await apiGet(API.ringkasanMonitoring);
+
+  const daftarRingkasan = respons?.hasil ?? [];
+
+  return tpsList.map(tps => {
+    const ringkasan = daftarRingkasan.find(
+      item => item.tps_id === tps.id
+    );
+
+    return {
+      ...tps,
+      riwayat: ringkasan?.riwayat ?? [],
+    };
+  });
+}
+
+// ---------- RIWAYAT MONITORING BERPAGINASI ----------
+export async function getRiwayatMonitoringTPS(
+  tpsId,
+  sebelum = null,
+  limit = 100
+) {
+  const parameter = new URLSearchParams({
+    tps: tpsId,
+    limit: String(limit),
+  });
+
+  if (sebelum !== null) {
+    parameter.set("sebelum", String(sebelum));
+  }
+
+  return await apiGet(
+    `${API.riwayatMonitoring}?${parameter.toString()}`
+  );
 }
 
 // ---------- 4. DATA GRAFIK ----------

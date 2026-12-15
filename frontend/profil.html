@@ -48,7 +48,6 @@
         </a>
       </nav>
 
-      <!-- Sidebar profil -->
       <div class="sidebar-bottom">
         <a href="profil.html" class="user-card">
           <div class="avatar user-avatar">PT</div>
@@ -108,17 +107,37 @@
           </div>
 
           <div class="pf-info-row">
+
+            <!-- Terakhir masuk -->
             <div class="pf-info-box">
               <span class="pf-info-label">Terakhir Masuk</span>
               <span class="pf-info-value" id="lastLogin">-</span>
             </div>
 
-            <div class="pf-info-box">
-              <span class="pf-info-label">Status Akun</span>
-              <span class="pf-info-value pf-status">
-                <span class="pf-status-dot"></span>Aktif
-              </span>
+            <!-- Integrasi Telegram -->
+            <div class="pf-info-box pf-telegram-box">
+              <div class="pf-telegram-heading">Integrasi Telegram</div>
+
+              <div class="pf-telegram-content">
+                <div
+                  class="pf-telegram-status"
+                  id="telegramStatus"
+                >
+                  <span class="pf-status-dot"></span>
+                  Memeriksa koneksi...
+                </div>
+
+                <button
+                  type="button"
+                  class="pf-btn-primary"
+                  id="btnTelegramConnect"
+                  disabled
+                >
+                  Hubungkan Telegram
+                </button>
+              </div>
             </div>
+
           </div>
         </section>
 
@@ -143,12 +162,6 @@
                 <small class="pf-hint">Email akun tidak dapat diubah.</small>
               </div>
 
-              <div class="pf-field">
-                <label for="inputTelepon">Nomor Telepon (opsional)</label>
-                <input type="tel" id="inputTelepon" placeholder="Masukkan nomor telepon" autocomplete="tel">
-                <small class="pf-error" id="errTelepon"></small>
-              </div>
-
               <div class="pf-divider"></div>
               <button type="submit" class="pf-btn-primary">Simpan Perubahan</button>
             </form>
@@ -163,7 +176,7 @@
               <div class="pf-field">
                 <label for="sandiLama">Kata Sandi Saat Ini</label>
                 <div class="pf-password">
-                  <input type="password" id="sandiLama" placeholder="••••••••" autocomplete="current-password">
+                  <input type="password" id="sandiLama" placeholder=" " autocomplete="current-password">
                   <button type="button" class="pf-eye" data-target="sandiLama" aria-label="Tampilkan kata sandi">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
@@ -177,7 +190,7 @@
               <div class="pf-field">
                 <label for="sandiBaru">Kata Sandi Baru</label>
                 <div class="pf-password">
-                  <input type="password" id="sandiBaru" placeholder="••••••••" autocomplete="new-password">
+                  <input type="password" id="sandiBaru" placeholder=" " autocomplete="new-password">
                   <button type="button" class="pf-eye" data-target="sandiBaru" aria-label="Tampilkan kata sandi">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
@@ -192,7 +205,7 @@
               <div class="pf-field">
                 <label for="sandiUlang">Ulangi Kata Sandi Baru</label>
                 <div class="pf-password">
-                  <input type="password" id="sandiUlang" placeholder="••••••••" autocomplete="new-password">
+                  <input type="password" id="sandiUlang" placeholder=" " autocomplete="new-password">
                   <button type="button" class="pf-eye" data-target="sandiUlang" aria-label="Tampilkan kata sandi">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
@@ -214,6 +227,7 @@
   </div>
 
   <div class="pf-toast" id="pfToast" role="status" aria-live="polite"></div>
+
   <script type="module" src="js/profil.js"></script>
 </body>
 </html>

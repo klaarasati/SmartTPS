@@ -1,10 +1,14 @@
 import {
-  getStatus, getDataTPS, ambilSeri,
+  getStatus, 
+  getDataTPS, 
+  getRingkasanMonitoringTPS,
+  ambilSeri,
   BATAS_HAMPIR_PENUH, BATAS_PENUH,
   formatDesimal, formatWaktu, formatDurasi, IKON,
 } from "./tps-data.js";
 
 import { renderPrediksiML } from "./ml-prediksi.js";
+import { requireLogin, tampilkanUser, logout } from "./session.js";
 
 const $ = id => document.getElementById(id);
 const WARNA_TPS = ["#22a06b", "#3b82f6", "#8b5cf6"]; // TPS-01, 02, 03
@@ -224,48 +228,56 @@ function render() {
   );
 }
 
+
 // ---------- Init ----------
 async function init() {
-  const { tps } = await getDataTPS();
-  semuaTPS = tps;
+  try {
+    $("todayDate").textContent = new Date().toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
 
-  if (!semuaTPS.length) {
-    $("insight").innerHTML = "<p>Data TPS belum tersedia.</p>";
-    return;
-  }
+    const { tps } = await getDataTPS();
+    semuaTPS = await getRingkasanMonitoringTPS(tps);
 
-  $("filterTPS").innerHTML =
-    `<option value="semua">Semua TPS</option>` +
-    tps.map(t => `<option value="${t.id}">${t.id}</option>`).join("");
+    if (!semuaTPS.length) {
+      $("insight").innerHTML = "<p>Data TPS belum tersedia.</p>";
+      return;
+    }
 
-  $("filterTPS").addEventListener("change", e => {
-    filter = e.target.value;
+    $("filterTPS").innerHTML =
+      `<option value="semua">Semua TPS</option>` +
+      tps.map(t => `<option value="${t.id}">${t.id}</option>`).join("");
+
+    $("filterTPS").addEventListener("change", e => {
+      filter = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll("[data-range]").forEach(b =>
+      b.addEventListener("click", () => {
+        rentang = b.dataset.range;
+        document.querySelectorAll("[data-range]").forEach(x =>
+          x.classList.toggle("active", x === b)
+        );
+        gambarChart();
+      })
+    );
+
     render();
-  });
+    renderPrediksiML();
 
-  document.querySelectorAll("[data-range]").forEach(b =>
-    b.addEventListener("click", () => {
-      rentang = b.dataset.range;
-      document.querySelectorAll("[data-range]").forEach(x =>
-        x.classList.toggle("active", x === b)
-      );
-      gambarChart();
-    })
-  );
-
-  $("todayDate").textContent = new Date().toLocaleDateString("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
-  $("btnLogout")?.addEventListener("click", () =>
-    (window.location.href = "index.html")
-  );
-
-  render();
-  renderPrediksiML();
+  } catch (error) {
+    console.error("Gagal memuat Analisis Data:", error);
+    $("insight").innerHTML =
+      `<p>Gagal memuat data: ${error.message}</p>`;
+  }
 }
 
-init();
+if (requireLogin()) {
+  tampilkanUser();
+  $("btnLogout")?.addEventListener("click", logout);
+  init();
+}

@@ -1,23 +1,29 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pemilahan | SmartTPS</title>
+  <title>Pemilahan Sampah | SmartTPS</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/pemilahan.css" />
 </head>
+
 <body>
   <div class="app">
 
-    <!-- ===== SIDEBAR ===== -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/>
             <path d="M2 21c0-3 1.9-5.5 5-6.5"/>
           </svg>
@@ -29,25 +35,34 @@
       </div>
 
       <div class="menu-label">MENU</div>
+
       <nav class="nav">
         <a href="dashboard.html" class="nav-item">
-          <span class="ico" style="--icon:url(../assets/icons/dashboard.svg)"></span>Beranda
+          <span class="ico" style="--icon:url(../assets/icons/dashboard.svg)"></span>
+          Beranda
         </a>
+
         <a href="monitoring.html" class="nav-item">
-          <span class="ico" style="--icon:url(../assets/icons/monitoring.svg)"></span>Monitoring TPS
+          <span class="ico" style="--icon:url(../assets/icons/monitoring.svg)"></span>
+          Monitoring TPS
         </a>
+
         <a href="pemilahan.html" class="nav-item active">
-          <span class="ico" style="--icon:url(../assets/icons/pemilahan.svg)"></span>Pemilahan
+          <span class="ico" style="--icon:url(../assets/icons/pemilahan.svg)"></span>
+          Pemilahan
         </a>
+
         <a href="riwayat.html" class="nav-item">
-          <span class="ico" style="--icon:url(../assets/icons/riwayat.svg)"></span>Riwayat
+          <span class="ico" style="--icon:url(../assets/icons/riwayat.svg)"></span>
+          Riwayat
         </a>
+
         <a href="pengangkutan.html" class="nav-item">
-          <span class="ico" style="--icon:url(../assets/icons/pengangkutan.svg)"></span>Pengangkutan
+          <span class="ico" style="--icon:url(../assets/icons/pengangkutan.svg)"></span>
+          Pengangkutan
         </a>
       </nav>
 
-      <!-- IDENTITAS PETUGAS -->
       <div class="sidebar-bottom">
         <a href="profil.html" class="user-card">
           <div class="user-avatar">PT</div>
@@ -58,7 +73,9 @@
         </a>
 
         <button class="logout" id="btnLogout">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <path d="m16 17 5-5-5-5"/>
             <path d="M21 12H9"/>
@@ -68,12 +85,14 @@
       </div>
     </aside>
 
-    <!-- ===== MAIN ===== -->
+    <!-- MAIN -->
     <div class="main">
+
+      <!-- HEADER -->
       <header class="topbar">
         <div>
           <h1>Pemilahan Sampah</h1>
-          <p>Klasifikasi sampah berdasarkan tingkat kelembapan</p>
+          <p id="subTopbar">Informasi pemilahan sampah untuk pengelolaan di TPS</p>
         </div>
 
         <div class="topbar-right">
@@ -88,52 +107,273 @@
         </div>
       </header>
 
+      <!-- KONTEN -->
       <main class="content">
+        <div class="pm">
 
-        <!-- INFORMASI KATEGORI (isi tetap, tidak bergantung data) -->
-        <section class="kategori-grid">
-          <div class="card kategori">
-            <div class="kategori-head">
-              <span class="kat-icon basah" id="iconBasah"></span>
-              <div>
-                <strong>Sampah Basah</strong>
-                <span class="muted">Kategori 1</span>
+          <!-- HERO -->
+          <section class="pm-section">
+            <div class="pm-hero">
+              <div class="pm-hero-content">
+                <span class="pm-hero-label">EDUKASI PENGELOLAAN TPS</span>
+
+                <h2>Pilah di TPS, tangani sesuai jenisnya</h2>
+
+                <p>
+                  Pemilahan membantu petugas mengenali karakteristik sampah
+                  yang masuk ke Tempat Penampungan Sementara. Dengan
+                  pengelompokan yang tepat, sampah lebih mudah ditangani
+                  sebelum masuk ke proses pengangkutan atau pengolahan lanjutan.
+                </p>
+              </div>
+
+              <div class="pm-hero-visual">
+                <svg viewBox="0 0 140 140" fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  role="img" aria-label="Ilustrasi pemilahan sampah">
+                  <path d="M20 48H120L112 119H28L20 48Z" fill="#DCEFE2"/>
+                  <path d="M15 40H125V49H15V40Z" fill="#A8D2B6"/>
+                  <path d="M48 40L53 24H87L92 40"
+                    stroke="#DCEFE2" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M50 60V105M70 60V105M90 60V105"
+                    stroke="#28734F" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M44 20L55 9L66 20M74 20L85 9L96 20"
+                    stroke="#FFFFFF" stroke-width="4"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="70" cy="77" r="14" fill="#28734F"/>
+                  <path d="M62 77L68 83L79 70"
+                    stroke="#FFFFFF" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
               </div>
             </div>
-            <p>Sampah organik yang mengandung kelembapan tinggi.</p>
-            <div class="chips">
-              <span>Sisa makanan</span>
-              <span>Sayuran</span>
-              <span>Buah-buahan</span>
-              <span>Organik basah</span>
-            </div>
-          </div>
+          </section>
 
-          <div class="card kategori">
-            <div class="kategori-head">
-              <span class="kat-icon kering" id="iconKering"></span>
-              <div>
-                <strong>Sampah Kering</strong>
-                <span class="muted">Kategori 2</span>
-              </div>
+          <!-- PENGENALAN -->
+          <section class="pm-section">
+            <div class="pm-section-heading">
+              <h2>Mengenal Pemilahan di TPS</h2>
+              <p>
+                Pemilahan merupakan bagian dari pengelolaan sampah
+                sebelum sampah diteruskan ke tahap berikutnya.
+              </p>
             </div>
-            <p>Sampah non-basah yang dialihkan ke kompartemen kering.</p>
-            <div class="chips">
-              <span>Plastik</span>
-              <span>Kertas</span>
-              <span>Kardus</span>
-              <span>Non-basah</span>
+
+            <div class="pm-intro-grid">
+              <article class="pm-intro-card">
+                <div class="pm-intro-icon">♻️</div>
+                <h3>Apa itu pemilahan?</h3>
+                <p>
+                  Kegiatan mengelompokkan sampah berdasarkan jenis dan
+                  karakteristiknya agar setiap kelompok dapat ditangani
+                  dengan cara yang sesuai.
+                </p>
+              </article>
+
+              <article class="pm-intro-card">
+                <div class="pm-intro-icon">🎯</div>
+                <h3>Tujuan pemilahan</h3>
+                <p>
+                  Memudahkan petugas mengenali jenis sampah, mengurangi
+                  pencampuran, dan mendukung proses pengelolaan yang lebih
+                  teratur di TPS.
+                </p>
+              </article>
+
+              <article class="pm-intro-card">
+                <div class="pm-intro-icon">🌱</div>
+                <h3>Dampak pemilahan</h3>
+                <p>
+                  Membantu menjaga kebersihan area TPS, mengurangi potensi
+                  bau, serta mendukung pemanfaatan kembali sampah yang
+                  masih memiliki nilai guna.
+                </p>
+              </article>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- STATUS MEKANISME PER TPS (dari backend) -->
-        <section class="card status-card">
-          <h3>Status Mekanisme</h3>
-          <div class="mek-grid" id="mekList"></div>
-          <p class="mek-note" id="mekNote"></p>
-        </section>
+          <!-- JENIS SAMPAH -->
+          <section class="pm-section">
+            <div class="pm-section-heading">
+              <h2>Jenis Sampah di TPS</h2>
+              <p>
+                Kenali dua kelompok sampah berdasarkan karakteristik
+                yang digunakan dalam sistem SmartTPS.
+              </p>
+            </div>
 
+            <div class="pm-categories">
+
+              <article class="pm-category pm-category--wet">
+                <div class="pm-category-header">
+                  <div class="pm-category-icon">🥬</div>
+                  <div>
+                    <h3>Sampah Basah</h3>
+                    <p>Sampah yang umumnya mengandung kadar air tinggi.</p>
+                  </div>
+                </div>
+
+                <div class="pm-category-body">
+                  <div class="pm-category-block">
+                    <h4>Contoh sampah</h4>
+                    <ul class="pm-example-list">
+                      <li>Sisa makanan</li>
+                      <li>Kulit buah</li>
+                      <li>Sisa sayuran</li>
+                      <li>Daun segar</li>
+                      <li>Ampas makanan</li>
+                    </ul>
+                  </div>
+
+                  <div class="pm-category-block">
+                    <h4>Karakteristik</h4>
+                    <ul class="pm-example-list">
+                      <li>Kadar air relatif tinggi</li>
+                      <li>Mudah membusuk</li>
+                      <li>Dapat menimbulkan bau</li>
+                    </ul>
+                  </div>
+
+                  <div class="pm-category-note">
+                    <strong>Perhatian petugas:</strong>
+                    Perhatikan kondisi sampah agar tidak menimbulkan
+                    bau berlebihan dan cairan yang mengotori area TPS.
+                  </div>
+                </div>
+              </article>
+
+              <article class="pm-category pm-category--dry">
+                <div class="pm-category-header">
+                  <div class="pm-category-icon">📦</div>
+                  <div>
+                    <h3>Sampah Kering</h3>
+                    <p>Sampah yang umumnya memiliki kadar air rendah.</p>
+                  </div>
+                </div>
+
+                <div class="pm-category-body">
+                  <div class="pm-category-block">
+                    <h4>Contoh sampah</h4>
+                    <ul class="pm-example-list">
+                      <li>Kardus</li>
+                      <li>Kertas</li>
+                      <li>Botol plastik</li>
+                      <li>Kaleng</li>
+                      <li>Kemasan plastik</li>
+                    </ul>
+                  </div>
+
+                  <div class="pm-category-block">
+                    <h4>Karakteristik</h4>
+                    <ul class="pm-example-list">
+                      <li>Kadar air relatif rendah</li>
+                      <li>Umumnya tidak mudah membusuk</li>
+                      <li>Sebagian dapat didaur ulang</li>
+                    </ul>
+                  </div>
+
+                  <div class="pm-category-note">
+                    <strong>Perhatian petugas:</strong>
+                    Perhatikan kebersihan dan kondisi material.
+                    Sampah yang masih bernilai guna dapat dipisahkan
+                    untuk mendukung proses daur ulang.
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </section>
+
+          <!-- MANFAAT -->
+          <section class="pm-section">
+            <div class="pm-section-heading">
+              <h2>Manfaat Pemilahan</h2>
+              <p>
+                Pemilahan yang tepat memberikan manfaat bagi petugas
+                dan pengelolaan lingkungan TPS.
+              </p>
+            </div>
+
+            <div class="pm-benefits">
+              <article class="pm-benefit-card">
+                <div class="pm-benefit-icon">🧹</div>
+                <h3>Area lebih rapi</h3>
+                <p>Membantu menjaga keteraturan area penampungan.</p>
+              </article>
+
+              <article class="pm-benefit-card">
+                <div class="pm-benefit-icon">🌿</div>
+                <h3>Mengurangi bau</h3>
+                <p>Membantu mengendalikan sampah organik yang membusuk.</p>
+              </article>
+
+              <article class="pm-benefit-card">
+                <div class="pm-benefit-icon">♻️</div>
+                <h3>Mendukung daur ulang</h3>
+                <p>Memudahkan pemisahan material yang masih bernilai guna.</p>
+              </article>
+
+              <article class="pm-benefit-card">
+                <div class="pm-benefit-icon">👷</div>
+                <h3>Memudahkan petugas</h3>
+                <p>Membantu proses penanganan sampah di TPS.</p>
+              </article>
+
+              <article class="pm-benefit-card">
+                <div class="pm-benefit-icon">🌍</div>
+                <h3>Menjaga lingkungan</h3>
+                <p>Mendukung pengelolaan sampah yang lebih bertanggung jawab.</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- TIPS PETUGAS -->
+          <section class="pm-section">
+            <div class="pm-section-heading">
+              <h2>Tips untuk Petugas TPS</h2>
+              <p>
+                Hal-hal yang perlu diperhatikan saat menerima dan
+                menangani sampah di area penampungan.
+              </p>
+            </div>
+
+            <div class="pm-tips">
+              <article class="pm-tip">
+                <span class="pm-tip-number">01</span>
+                <p>
+                  Kenali karakteristik sampah sebelum menempatkannya
+                  pada kelompok yang sesuai.
+                </p>
+              </article>
+
+              <article class="pm-tip">
+                <span class="pm-tip-number">02</span>
+                <p>
+                  Hindari mencampurkan sampah basah dan kering
+                  agar penanganannya lebih mudah.
+                </p>
+              </article>
+
+              <article class="pm-tip">
+                <span class="pm-tip-number">03</span>
+                <p>
+                  Jaga kebersihan area penampungan dan bersihkan
+                  cairan atau sisa sampah yang tercecer.
+                </p>
+              </article>
+
+              <article class="pm-tip">
+                <span class="pm-tip-number">04</span>
+                <p>
+                  Gunakan alat pelindung diri saat menangani sampah
+                  dan hindari kontak langsung dengan material yang
+                  berpotensi membahayakan.
+                </p>
+              </article>
+            </div>
+          </section>
+
+        </div>
       </main>
     </div>
   </div>

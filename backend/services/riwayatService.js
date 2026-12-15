@@ -5,6 +5,7 @@ import {
 } from "../firebase/firebaseDatabase.js";
 
 const DAFTAR_TPS = ["TPS-01", "TPS-02", "TPS-03"];
+const DAFTAR_TPS_SIMULASI = ["TPS-02", "TPS-03"];
 const DAFTAR_KOMPARTEMEN = ["basah", "kering"];
 
 function nilaiAngka(nilai) {
@@ -59,7 +60,7 @@ export async function simpanRiwayatTPS(env) {
 
   const hasil = [];
 
-  for (const tpsId of DAFTAR_TPS) {
+  for (const tpsId of DAFTAR_TPS_SIMULASI) {
     try {
       const dataTPS = semuaTPS[tpsId];
 
@@ -121,14 +122,84 @@ export async function simpanRiwayatTPS(env) {
       : "Sebagian riwayat monitoring gagal disimpan",
     timestamp,
     waktu_pencatatan: waktuPencatatan,
-    jumlah_tps: DAFTAR_TPS.length,
+    jumlah_tps: DAFTAR_TPS_SIMULASI.length,
     jumlah_berhasil: jumlahBerhasil,
     jumlah_gagal: jumlahGagal,
     hasil
   };
 }
 
-export async function ambilRiwayatMonitoringTPS(env) {
+export async function ambilRiwayatMonitoringTPS(
+  env,
+  tpsId,
+  batasTerakhir = null,
+  jumlahData = 100
+) {
+  if (!DAFTAR_TPS.includes(tpsId)) {
+    throw new Error("ID TPS tidak valid.");
+  }
+
+  const jumlah = Math.min(
+    Math.max(Number(jumlahData) || 100, 1),
+    200
+  );
+
+  const opsi = {
+    orderBy: "$key",
+    limitToLast: jumlah
+  };
+
+  if (batasTerakhir !== null) {
+    opsi.endAt = String(Number(batasTerakhir) - 1);
+  }
+
+  const data = await readFirebaseData(
+    env,
+    `riwayat_monitoring/${tpsId}`,
+    opsi
+  );
+
+  let catatan = Object.entries(data ?? {})
+    .map(([key, item]) => ({
+      ...item,
+      timestamp: Number(item?.timestamp ?? key)
+    }))
+    .filter(item => Number.isFinite(item.timestamp))
+    .sort((a, b) => a.timestamp - b.timestamp);
+
+  // Hindari mengambil ulang catatan terakhir dari halaman sebelumnya.
+  if (batasTerakhir !== null) {
+    catatan = catatan.filter(
+      item => item.timestamp < Number(batasTerakhir)
+    );
+  }
+
+  const adaHalamanBerikutnya = catatan.length === jumlah;
+
+  return {
+    success: true,
+    tps_id: tpsId,
+    riwayat: catatan,
+    batas_berikutnya: catatan.length
+      ? catatan[0].timestamp
+      : null,
+    ada_halaman_berikutnya: adaHalamanBerikutnya
+  };
+}
+
+export async function simpanRingkasanMonitoringPerJam(env) {
+  const sekarang = Date.now();
+  const akhirJam = Math.floor(sekarang / 3600000) * 3600000;
+  const awalJam = akhirJam - 3600000;
+
+  // Hanya proses pada menit pertama setiap jam.
+  if (new Date(sekarang).getUTCMinutes() !== 0) {
+    return {
+      success: true,
+      message: "Belum waktunya membuat ringkasan per jam."
+    };
+  }
+
   const hasil = await Promise.all(
     DAFTAR_TPS.map(async (tpsId) => {
       const data = await readFirebaseData(
@@ -136,52 +207,99 @@ export async function ambilRiwayatMonitoringTPS(env) {
         `riwayat_monitoring/${tpsId}`,
         {
           orderBy: "$key",
-          limitToLast: 10080,
+          startAt: String(awalJam),
+          endAt: String(akhirJam - 1)
+        }
+      );
+
+      const catatan = Object.values(data ?? {});
+
+      function hitungRataRata(jenis) {
+        const nilai = catatan
+          .filter(item => item?.kompartemen?.[jenis]?.data_valid === true)
+          .map(item => Number(item.kompartemen[jenis].persentase))
+          .filter(angka =>
+            Number.isFinite(angka) &&
+            angka >= 0 &&
+            angka <= 100
+          );
+
+        if (nilai.length === 0) return null;
+
+        return Number(
+          (nilai.reduce((total, angka) => total + angka, 0) / nilai.length)
+            .toFixed(2)
+        );
+      }
+
+      const ringkasan = {
+        tps_id: tpsId,
+        timestamp: awalJam,
+        waktu: new Date(awalJam).toISOString(),
+        basah: hitungRataRata("basah"),
+        kering: hitungRataRata("kering"),
+        jumlah_catatan: catatan.length
+      };
+
+      await writeFirebaseData(
+        env,
+        `ringkasan_monitoring/${tpsId}/${awalJam}`,
+        ringkasan
+      );
+
+      return {
+        tps_id: tpsId,
+        jumlah_catatan: catatan.length,
+        success: true
+      };
+    })
+  );
+
+  return {
+    success: true,
+    message: "Ringkasan monitoring per jam berhasil disimpan.",
+    hasil
+  };
+}
+
+
+export async function ambilRingkasanMonitoringTPS(env) {
+  const hasil = await Promise.all(
+    DAFTAR_TPS.map(async (tpsId) => {
+      const data = await readFirebaseData(
+        env,
+        `ringkasan_monitoring/${tpsId}`,
+        {
+          orderBy: "$key",
+          limitToLast: 168,
         }
       );
 
       const riwayat = Object.entries(data ?? {})
         .map(([key, item]) => {
-          const waktu =
-            item?.waktu_pencatatan ??
-            (Number.isFinite(Number(item?.timestamp ?? key))
-              ? new Date(
-                  Number(item?.timestamp ?? key)
-                ).toISOString()
-              : null);
-
-          const basah = item?.kompartemen?.basah;
-          const kering = item?.kompartemen?.kering;
-
-          const persenBasah = Number(basah?.persentase);
-          const persenKering = Number(kering?.persentase);
+          const timestamp = Number(item?.timestamp ?? key);
 
           return {
-            waktu,
+            waktu:
+              item?.waktu ??
+              (Number.isFinite(timestamp)
+                ? new Date(timestamp).toISOString()
+                : null),
 
             basah:
-              basah?.data_valid === true &&
-              Number.isFinite(persenBasah) &&
-              persenBasah >= 0 &&
-              persenBasah <= 100
-                ? persenBasah
+              Number.isFinite(Number(item?.basah)) &&
+              item.basah !== null
+                ? Number(item.basah)
                 : undefined,
 
             kering:
-              kering?.data_valid === true &&
-              Number.isFinite(persenKering) &&
-              persenKering >= 0 &&
-              persenKering <= 100
-                ? persenKering
+              Number.isFinite(Number(item?.kering)) &&
+              item.kering !== null
+                ? Number(item.kering)
                 : undefined,
           };
         })
-        .filter(
-          (item) =>
-            item.waktu &&
-            (item.basah !== undefined ||
-              item.kering !== undefined)
-        )
+        .filter(item => item.waktu)
         .sort(
           (a, b) =>
             new Date(a.waktu) - new Date(b.waktu)
@@ -196,7 +314,7 @@ export async function ambilRiwayatMonitoringTPS(env) {
 
   return {
     success: true,
-    message: "Riwayat monitoring berhasil dibaca",
+    message: "Ringkasan monitoring berhasil dibaca",
     jumlah_tps: hasil.length,
     hasil,
   };

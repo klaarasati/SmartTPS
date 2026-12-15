@@ -1,3 +1,4 @@
+
 const API_ML = "http://127.0.0.1:8000/predict";
 
 const daftarPrediksi = [
@@ -23,6 +24,17 @@ async function prediksiSatu(item) {
   }
 
   return response.json();
+}
+
+// Mengambil setiap prediksi secara independen.
+export async function ambilPrediksiML() {
+  const hasil = await Promise.allSettled(
+    daftarPrediksi.map(prediksiSatu)
+  );
+
+  return hasil
+    .filter(item => item.status === "fulfilled")
+    .map(item => item.value);
 }
 
 function buatKartu(data) {
@@ -51,6 +63,7 @@ function buatKartu(data) {
   `;
 }
 
+// Tetap digunakan oleh halaman Analisis Data.
 export async function renderPrediksiML() {
   const wadah = document.getElementById("hasilPrediksiML");
 
@@ -59,16 +72,18 @@ export async function renderPrediksiML() {
   wadah.innerHTML = "<p>Mengambil prediksi dari ML API...</p>";
 
   try {
-    const hasil = await Promise.all(
-      daftarPrediksi.map(prediksiSatu)
-    );
+    const hasil = await ambilPrediksiML();
+
+    if (hasil.length === 0) {
+      throw new Error("Tidak ada prediksi yang berhasil diperoleh.");
+    }
 
     wadah.innerHTML = `
       <div class="ml-grid">
         ${hasil.map(buatKartu).join("")}
       </div>
       <p class="ml-catatan">
-        Prediksi menggunakan Random Forest untuk 60 menit ke depan.
+        Prediksi menggunakan model Random Forest untuk 60 menit ke depan.
         TPS-01 tidak ditampilkan karena belum memiliki data historis
         valid untuk model.
       </p>

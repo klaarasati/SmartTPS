@@ -19,6 +19,14 @@ export async function readFirebaseData(env, path, options = {}) {
     params.set("limitToLast", String(options.limitToLast));
   }
 
+  if (options.startAt !== undefined) {
+    params.set("startAt", JSON.stringify(options.startAt));
+  }
+
+  if (options.endAt !== undefined) {
+    params.set("endAt", JSON.stringify(options.endAt));
+  }
+
   const query = params.toString();
   const url = `${env.FIREBASE_DATABASE_URL}/${cleanPath}.json${query ? `?${query}` : ""}`;
 
@@ -35,7 +43,14 @@ export async function readFirebaseData(env, path, options = {}) {
     );
   }
 
-  return await response.json();
+  const isiRespons = await response.text();
+  const ukuranByte = new TextEncoder().encode(isiRespons).byteLength;
+
+  console.log(
+    `[FIREBASE READ] path=${cleanPath} bytes=${ukuranByte}`
+  );
+
+  return isiRespons ? JSON.parse(isiRespons) : null;
 }
 
 export async function writeFirebaseData(env, path, data) {

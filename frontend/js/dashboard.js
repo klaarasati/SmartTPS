@@ -1,14 +1,8 @@
-
-// ===== dashboard.js — logika halaman Beranda =====
-// Data dan helper diambil dari tps-data.js.
-
 import {
   BATAS_HAMPIR_PENUH,
   getStatus,
   getPrioritas,
   getDataTPS,
-  formatEstimasi,
-  formatDurasi,
   formatWaktu,
   IKON,
 } from "./tps-data.js";
@@ -18,6 +12,8 @@ import {
   tampilkanUser,
   logout,
 } from "./session.js";
+
+import { ambilPrediksiML } from "./ml-prediksi.js";
 
 // ---------- RENDER STATISTIK ----------
 
@@ -67,16 +63,30 @@ function renderStats(tpsList) {
 
 // ---------- RENDER KOMPARTEMEN ----------
 
-function renderBaris(jenis, label, data) {
+function renderBaris(jenis, label, data, prediksi = null) {
   const persen = Number(data.persen) || 0;
+  const persenTampil = persen.toFixed(2);
   const st = getStatus(persen);
+
+  const informasiPrediksi = prediksi
+  ? `
+    <div class="ml-ringkasan">
+      <span class="ml-ringkasan-label">
+        Perkiraan keterisian 1 jam mendatang
+      </span>
+      <span class="ml-ringkasan-value">
+        ${Number(prediksi.prediksi_persen).toFixed(0)}%
+      </span>
+    </div>
+  `
+  : "";
 
   return `
     <div class="waste">
       <div class="waste-row">
         <span class="waste-icon ${jenis}">${IKON[jenis]}</span>
         <span class="waste-label">${label}</span>
-        <span class="waste-pct">${persen}%</span>
+        <span class="waste-pct">${persenTampil}%</span>
       </div>
 
       <div class="bar">
@@ -88,15 +98,16 @@ function renderBaris(jenis, label, data) {
 
       <div class="waste-meta">
         <span class="badge badge-${st.key}">${st.label}</span>
-        <span class="eta">${formatEstimasi(data.estimasiJam)}</span>
       </div>
+
+      ${informasiPrediksi}
     </div>
   `;
 }
 
 // ---------- RENDER KARTU TPS ----------
 
-function renderTPS(tpsList) {
+function renderTPS(tpsList, prediksiMap) {
   document.getElementById("tpsGrid").innerHTML = tpsList
     .map((t) => `
       <article class="card tps-card">
@@ -111,8 +122,19 @@ function renderTPS(tpsList) {
           </span>
         </div>
 
-        ${renderBaris("basah", "Sampah Basah", t.basah)}
-        ${renderBaris("kering", "Sampah Kering", t.kering)}
+        ${renderBaris(
+          "basah",
+          "Sampah Basah",
+          t.basah,
+          prediksiMap.get(`${t.id}-basah`)
+        )}
+
+        ${renderBaris(
+          "kering",
+          "Sampah Kering",
+          t.kering,
+          prediksiMap.get(`${t.id}-kering`)
+        )}
 
         <div class="tps-foot">
           ${IKON.jam} Diperbarui: ${formatWaktu(t.diperbarui)}
@@ -121,7 +143,6 @@ function renderTPS(tpsList) {
     `)
     .join("");
 
-  // Animasi progress bar
   requestAnimationFrame(() => {
     document.querySelectorAll(".bar-fill").forEach((el) => {
       el.style.width = `${el.dataset.width}%`;
@@ -132,35 +153,25 @@ function renderTPS(tpsList) {
 // ---------- RENDER PRIORITAS ----------
 
 function renderPrioritas(tpsList) {
-  // Urutan tpsList mengikuti hasil pengurutan prioritas dari backend.
   document.getElementById("priorityList").innerHTML = tpsList
     .map((t, i) => {
       const p = getPrioritas(t);
 
-      const basahJam = Number(t.basah.estimasiJam);
-      const keringJam = Number(t.kering.estimasiJam);
+      const basah = Number(t.basah.persen) || 0;
+      const kering = Number(t.kering.persen) || 0;
+      const tertinggi = Math.max(basah, kering);
 
-      const kandidat = [
-        { nama: "Basah", jam: basahJam },
-        { nama: "Kering", jam: keringJam },
-      ].filter((item) => Number.isFinite(item.jam) && item.jam >= 0);
+      const basahTampil = basah.toFixed(2);
+      const keringTampil = kering.toFixed(2);
+      const tertinggiTampil = tertinggi.toFixed(2);
 
-      kandidat.sort((a, b) => a.jam - b.jam);
+      const kompartemenTertinggi =
+        basah >= kering ? "Basah" : "Kering";
 
-      const kritis = kandidat[0];
-      const tertinggi = Math.max(
-        Number(t.basah.persen) || 0,
-        Number(t.kering.persen) || 0
-      );
+      let info = `Keterisian tertinggi: ${kompartemenTertinggi} ${tertinggi}%.`;
 
-      const mendekatiPenuh = tertinggi >= BATAS_HAMPIR_PENUH;
-
-      let info = "Belum ada kompartemen yang mendekati penuh";
-
-      if (mendekatiPenuh && kritis) {
-        info = `${kritis.nama} diperkirakan penuh dalam ${formatDurasi(kritis.jam)}`;
-      } else if (mendekatiPenuh) {
-        info = "Kompartemen memerlukan perhatian";
+      if (tertinggi >= BATAS_HAMPIR_PENUH) {
+        info = `Perlu perhatian: ${kompartemenTertinggi} ${tertinggi}%.`;
       }
 
       return `
@@ -169,8 +180,8 @@ function renderPrioritas(tpsList) {
 
           <div class="priority-info">
             <strong>${t.id}</strong>
-            <p>Basah ${t.basah.persen}% · Kering ${t.kering.persen}%</p>
-            <p>${info}</p>
+            <p>Basah ${basahTampil}% · Kering ${keringTampil}%</p>
+            <p>${info.replace(`${tertinggi}%`, `${tertinggiTampil}%`)}</p>
           </div>
 
           <span class="badge badge-p ${p.key}">
@@ -207,10 +218,26 @@ async function init() {
 
   try {
     const { tps } = await getDataTPS();
-
+    
+    let hasilML = [];
+    
+    try {
+      hasilML = await ambilPrediksiML();
+    } catch (error) {
+      console.error("Prediksi ML tidak tersedia:", error);
+    }
+    
+    const prediksiMap = new Map(
+      hasilML.map(item => [
+        `${item.tps}-${item.kompartemen}`,
+        item,
+      ])
+    );
+    
     renderStats(tps);
-    renderTPS(tps);
+    renderTPS(tps, prediksiMap);
     renderPrioritas(tps);
+
   } catch (err) {
     console.error("Gagal memuat data TPS:", err);
 
