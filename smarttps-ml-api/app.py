@@ -24,21 +24,41 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-def ambil_riwayat():
-    r = requests.get(API_SMARTTPS, timeout=30)
+def ambil_riwayat(tps_id):
+    r = requests.get(
+        API_SMARTTPS,
+        params={"tps": tps_id, "limit": 100},
+        timeout=30
+    )
     r.raise_for_status()
-    return r.json().get("hasil", [])
+    return r.json()
 
 def seri_kompartemen(hasil, tps_id, kompartemen):
-    for tps in hasil:
-        if tps.get("tps_id") == tps_id:
-            rows = [{"waktu": x["waktu"], "persen": x.get(kompartemen)} for x in tps.get("riwayat", [])]
-            df = pd.DataFrame(rows)
-            if df.empty:
-                return df
-            df["waktu"] = pd.to_datetime(df["waktu"], utc=True, format="ISO8601")
-            return df.dropna(subset=["persen"]).sort_values("waktu").reset_index(drop=True)
-    return pd.DataFrame()
+    if hasil.get("tps_id") != tps_id:
+        return pd.DataFrame()
+
+    rows = [
+        {
+            "waktu": x["waktu_pencatatan"],
+            "persen": x.get("kompartemen", {}).get(kompartemen, {}).get("persentase")
+        }
+        for x in hasil.get("riwayat", [])
+    ]
+
+    df = pd.DataFrame(rows)
+
+    if df.empty:
+        return df
+
+    df["waktu"] = pd.to_datetime(
+        df["waktu"], utc=True, format="ISO8601"
+    )
+
+    return (
+        df.dropna(subset=["persen"])
+          .sort_values("waktu")
+          .reset_index(drop=True)
+    )
 
 def nilai_pada(seri, t_target):
     beda = (seri["waktu"] - t_target).abs()
@@ -78,7 +98,7 @@ def predict(tps: str, kompartemen: str):
         raise HTTPException(status_code=400, detail="tps harus TPS-01, TPS-02, atau TPS-03.")
     if kompartemen not in ("basah", "kering"):
         raise HTTPException(status_code=400, detail="kompartemen harus basah atau kering.")
-    hasil = ambil_riwayat()
+    hasil = ambil_riwayat(tps)
     seri = seri_kompartemen(hasil, tps, kompartemen)
     if seri.empty:
         raise HTTPException(status_code=404, detail="Data tidak ditemukan untuk TPS/kompartemen ini.")

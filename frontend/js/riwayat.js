@@ -1,9 +1,9 @@
-
 import {
   getDataTPS,
   getStatus,
   hitungJarak,
   getRiwayatPengangkutan,
+  getRiwayatMonitoringTPS,
   formatWaktu,
   formatTanggal,
   formatDesimal,
@@ -66,8 +66,13 @@ function bangunKapasitas(tpsList, intervalMenit) {
 
   tpsList.forEach(t => {
     (t.riwayat ?? []).forEach(item => {
-      const waktu = item.waktu;
-      const timestamp = new Date(waktu).getTime();
+      const timestamp = Number(
+        item.timestamp ?? new Date(item.waktu).getTime()
+      );
+      
+      if (!Number.isFinite(timestamp)) return;
+      
+      const waktu = item.waktu ?? new Date(timestamp).toISOString();
 
       if (!waktu || !Number.isFinite(timestamp)) return;
 
@@ -211,6 +216,91 @@ const state = {
   pengangkutan: [],
 };
 
+// Menyimpan batas pengambilan riwayat setiap TPS.
+const paginationRiwayat = {};
+
+const BATAS_RIWAYAT = 100;
+
+// ---------- 6. MUAT RIWAYAT BERIKUTNYA ----------
+
+async function muatRiwayatBerikutnya(tpsId) {
+  const pagination = paginationRiwayat[tpsId];
+
+  if (!pagination || !pagination.adaHalamanBerikutnya) {
+    return false;
+  }
+
+  const hasil = await getRiwayatMonitoringTPS(
+    tpsId,
+    pagination.sebelum,
+    BATAS_RIWAYAT
+  );
+
+  // Perbarui posisi pagination.
+  paginationRiwayat[tpsId] = {
+    sebelum: hasil.batas_berikutnya,
+    adaHalamanBerikutnya: hasil.ada_halaman_berikutnya,
+  };
+
+  // Ubah struktur data API agar sesuai dengan kebutuhan grafik.
+  const riwayatBaru = (hasil.riwayat ?? []).map(item => ({
+    ...item,
+    waktu:
+      item.waktu_pencatatan ??
+      new Date(Number(item.timestamp)).toISOString(),
+    basah: item.kompartemen?.basah?.persentase ?? null,
+    kering: item.kompartemen?.kering?.persentase ?? null,
+  }));
+
+  // Gabungkan data baru dengan data sebelumnya.
+  const tps = daftarTPS.find(item => item.id === tpsId);
+
+  if (tps) {
+    tps.riwayat = [...(tps.riwayat ?? []), ...riwayatBaru];
+  }
+
+  // Bangun ulang data kapasitas.
+  state.kapasitas = bangunKapasitas(
+    daftarTPS,
+    Number($("fInterval").value)
+  );
+
+  return riwayatBaru.length > 0;
+}
+
+// Memeriksa apakah masih ada riwayat lama yang bisa dimuat.
+function adaRiwayatBerikutnya() {
+  const tpsDipilih = $("fTPS").value;
+
+  const daftarTarget = tpsDipilih === "semua"
+    ? daftarTPS.map(t => t.id)
+    : [tpsDipilih];
+
+  return daftarTarget.some(tpsId =>
+    paginationRiwayat[tpsId]?.adaHalamanBerikutnya
+  );
+}
+
+// Memuat data lama sampai halaman yang diminta tersedia.
+async function muatDataSampaiHalaman(halamanTujuan) {
+  const tpsDipilih = $("fTPS").value;
+
+  const daftarTarget = tpsDipilih === "semua"
+    ? daftarTPS.map(t => t.id)
+    : [tpsDipilih];
+
+  while (
+    terfilter().length < halamanTujuan * UKURAN_HALAMAN &&
+    adaRiwayatBerikutnya()
+  ) {
+    await Promise.all(
+      daftarTarget.map(tpsId =>
+        muatRiwayatBerikutnya(tpsId)
+      )
+    );
+  }
+}
+
 // ---------- 6. FILTER ----------
 
 function terfilter() {
@@ -341,7 +431,7 @@ function renderPager(jml) {
   }
 
   html += tombol(kanan, halaman + 1, {
-    mati: halaman === jml,
+    mati: halaman === jml && !adaRiwayatBerikutnya(),
   });
 
   $("pager").innerHTML = html;
@@ -358,6 +448,12 @@ function pilihTab(nama, { reset = true } = {}) {
   document.querySelectorAll(".tab").forEach(b => {
     b.classList.toggle("active", b.dataset.tab === nama);
   });
+
+  // Sembunyikan filter yang tidak diperlukan pada Aktivitas Pengangkutan.
+  const tabPengangkutan = nama === "pengangkutan";
+
+  $("fInterval").hidden = tabPengangkutan;
+  $("fStatus").hidden = tabPengangkutan;
 
   isiOpsi();
 
@@ -396,11 +492,40 @@ async function init() {
   });
 
   const [dataTPS, dataPengangkutan] = await Promise.all([
-    getDataTPS(),
-    getRiwayatPengangkutan(),
-  ]);
+  getDataTPS(),
+  getRiwayatPengangkutan(),
+]);
 
-  daftarTPS = dataTPS.tps;
+daftarTPS = dataTPS.tps;
+
+// Ambil maksimal 100 catatan terbaru untuk setiap TPS.
+const hasilRiwayat = await Promise.all(
+  daftarTPS.map(t => getRiwayatMonitoringTPS(t.id, null, 100))
+);
+
+// Simpan posisi pagination awal untuk setiap TPS.
+daftarTPS.forEach((tps, index) => {
+  const hasil = hasilRiwayat[index];
+
+  paginationRiwayat[tps.id] = {
+    sebelum: hasil?.batas_berikutnya ?? null,
+    adaHalamanBerikutnya:
+      hasil?.ada_halaman_berikutnya ?? false,
+  };
+});
+
+// Gabungkan riwayat ke data TPS.
+daftarTPS = daftarTPS.map((tps, index) => ({
+  ...tps,
+  riwayat: (hasilRiwayat[index]?.riwayat ?? []).map(item => ({
+    ...item,
+    waktu:
+      item.waktu_pencatatan ??
+      new Date(Number(item.timestamp)).toISOString(),
+    basah: item.kompartemen?.basah?.persentase ?? null,
+    kering: item.kompartemen?.kering?.persentase ?? null,
+  })),
+}));
 
   // Interval default: 15 menit
   state.kapasitas = bangunKapasitas(
@@ -416,22 +541,10 @@ async function init() {
         new Date(a.waktuPengangkutan)
     );
 
-  // Rentang tanggal bawaan berdasarkan data
-  const semuaTgl = [
-    ...state.kapasitas,
-    ...state.pengangkutan,
-  ]
-    .map(r => r.tanggal)
-    .filter(Boolean)
-    .sort();
-
-  if (semuaTgl.length > 0) {
-    $("tglDari").value = semuaTgl[0];
-    $("tglSampai").value = semuaTgl[semuaTgl.length - 1];
-  } else {
-    $("tglDari").value = "";
-    $("tglSampai").value = "";
-  }
+  // Rentang tanggal tidak dibatasi agar data lama
+  // yang dimuat melalui pagination tetap bisa ditampilkan.
+  $("tglDari").value = "";
+  $("tglSampai").value = "";
 
   // Filter TPS dari URL
   isiOpsi();
@@ -467,18 +580,36 @@ async function init() {
     );
   });
 
-  // Event perubahan interval
-  $("fInterval").addEventListener("change", ubahInterval);
-
   // Event pagination
-  $("pager").addEventListener("click", e => {
-    const b = e.target.closest("[data-page]");
+$("pager").addEventListener("click", async e => {
+  const b = e.target.closest("[data-page]");
 
-    if (b && !b.disabled) {
-      halaman = Number(b.dataset.page);
+  if (!b || b.disabled) return;
+
+  const halamanTujuan = Number(b.dataset.page);
+  const totalHalamanSaatIni = Math.max(
+    1,
+    Math.ceil(terfilter().length / UKURAN_HALAMAN)
+  );
+
+  // Jika pengguna meminta halaman setelah data yang tersedia,
+  // ambil data lama dari Firebase terlebih dahulu.
+  if (halamanTujuan > totalHalamanSaatIni) {
+    b.disabled = true;
+
+    try {
+      await muatDataSampaiHalaman(halamanTujuan);
+    } catch (error) {
+      console.error("Gagal memuat riwayat berikutnya:", error);
+      alert("Gagal memuat riwayat. Silakan coba kembali.");
       render();
+      return;
     }
-  });
+  }
+
+  halaman = halamanTujuan;
+  render();
+});
 
   // Logout
   $("btnLogout")?.addEventListener("click", logout);

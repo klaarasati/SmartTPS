@@ -1,7 +1,17 @@
 
-import { updateFirebaseData } from "../firebase/firebaseDatabase.js";
+import {
+  updateFirebaseData,
+  writeFirebaseData
+} from "../firebase/firebaseDatabase.js";
 
 const DAFTAR_KOMPARTEMEN = ["basah", "kering"];
+
+const TINGGI_MAKSIMUM_CM = 25.57;
+const PANJANG_CM = 16.5;
+const LEBAR_CM = 12;
+
+const KAPASITAS_LITER =
+  (PANJANG_CM * LEBAR_CM * TINGGI_MAKSIMUM_CM) / 1000;
 
 function nilaiAngka(nilai) {
   if (nilai === null || nilai === undefined || nilai === "") {
@@ -33,35 +43,32 @@ export async function simpanDataSensorTPS01(env, input) {
     }
 
     const jarak = nilaiAngka(data.jarak_sensor_cm);
-    const tinggi = nilaiAngka(data.tinggi_sampah_cm);
-    const volume = nilaiAngka(data.volume_liter);
-    const persentase = nilaiAngka(data.persentase);
 
-    if (
-      jarak === null ||
-      tinggi === null ||
-      volume === null ||
-      persentase === null
-    ) {
-      throw new Error(`Data ${jenis} tidak lengkap.`);
+    if (jarak === null) {
+      throw new Error(`Data jarak ${jenis} tidak valid.`);
     }
 
-    if (
-      jarak < 0 ||
-      tinggi < 0 ||
-      volume < 0 ||
-      persentase < 0 ||
-      persentase > 100
-    ) {
-      throw new Error(`Nilai ${jenis} di luar batas.`);
+    if (jarak < 0 || jarak > TINGGI_MAKSIMUM_CM) {
+      throw new Error(`Jarak sensor ${jenis} di luar batas.`);
     }
+
+    // Menghitung tinggi sampah
+    const tinggi = TINGGI_MAKSIMUM_CM - jarak;
+
+    // Menghitung volume sampah dalam liter
+    const volume =
+      (PANJANG_CM * LEBAR_CM * tinggi) / 1000;
+
+    // Menghitung persentase keterisian
+    const persentase =
+      (volume / KAPASITAS_LITER) * 100;
 
     dataKompartemen[jenis] = {
       jarak_sensor_cm: jarak,
       tinggi_sampah_cm: tinggi,
       volume_liter: volume,
       persentase,
-      kapasitas_liter: 8.19,
+      kapasitas_liter: KAPASITAS_LITER,
       status: tentukanStatus(persentase),
       data_valid: true,
       sumber_data: "sensor"
@@ -69,16 +76,32 @@ export async function simpanDataSensorTPS01(env, input) {
   }
 
   const timestamp = Date.now();
+  const waktuPencatatan = new Date(timestamp).toISOString();
 
+  // Memperbarui kondisi TPS-01 terbaru
   await updateFirebaseData(env, "tps/TPS-01", {
     kompartemen: dataKompartemen,
     sumber_data: "sensor",
-    waktu_update_terakhir: new Date(timestamp).toISOString()
+    waktu_update_terakhir: waktuPencatatan
   });
+
+  // Menyimpan riwayat saat data sensor baru diterima
+  const dataRiwayat = {
+    tps_id: "TPS-01",
+    timestamp,
+    waktu_pencatatan: waktuPencatatan,
+    kompartemen: dataKompartemen
+  };
+
+  await writeFirebaseData(
+    env,
+    `riwayat_monitoring/TPS-01/${timestamp}`,
+    dataRiwayat
+  );
 
   return {
     success: true,
-    message: "Data sensor TPS-01 berhasil disimpan.",
+    message: "Data sensor dan riwayat TPS-01 berhasil disimpan.",
     tps_id: "TPS-01",
     timestamp
   };

@@ -1,3 +1,4 @@
+
 import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2";
@@ -35,7 +36,7 @@ function teksError(error) {
     }
 }
 
-// Fungsi tampilkan/sembunyikan kata sandi
+// Tampilkan/sembunyikan kata sandi
 document.querySelectorAll(".toggle-password").forEach((button) => {
     button.addEventListener("click", () => {
         const input = document.getElementById(button.dataset.target);
@@ -43,6 +44,13 @@ document.querySelectorAll(".toggle-password").forEach((button) => {
         if (!input) return;
 
         input.type = input.type === "password" ? "text" : "password";
+
+        button.setAttribute(
+            "aria-label",
+            input.type === "password"
+                ? "Tampilkan kata sandi"
+                : "Sembunyikan kata sandi"
+        );
     });
 });
 
@@ -53,27 +61,21 @@ form.addEventListener("submit", async (e) => {
 
     const nama = document.getElementById("nama").value.trim();
     const email = document.getElementById("email").value.trim();
-    const telepon = document.getElementById("telepon").value.trim();
     const password = document.getElementById("password").value;
     const konfirmasi = document.getElementById("konfirmasi").value;
 
-    if (!nama || !email || !telepon) {
+    if (!nama || !email || !password || !konfirmasi) {
         tampilkanPesan("Semua data wajib diisi.", "error");
-        return;
-    }
-
-    if (!/^[0-9+()-]{8,20}$/.test(telepon.replace(/\s/g, ""))) {
-        tampilkanPesan("Format nomor HP tidak valid.", "error");
-        return;
-    }
-
-    if (password !== konfirmasi) {
-        tampilkanPesan("Konfirmasi kata sandi tidak cocok.", "error");
         return;
     }
 
     if (password.length < 6) {
         tampilkanPesan("Kata sandi minimal 6 karakter.", "error");
+        return;
+    }
+
+    if (password !== konfirmasi) {
+        tampilkanPesan("Konfirmasi kata sandi tidak cocok.", "error");
         return;
     }
 
@@ -86,7 +88,9 @@ form.addEventListener("submit", async (e) => {
     btn.textContent = "Memproses registrasi...";
 
     try {
-        const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+        const { initializeApp, getApps } = await import(
+            `${SDK}/firebase-app.js`
+        );
 
         const {
             getAuth,
@@ -100,7 +104,10 @@ form.addEventListener("submit", async (e) => {
             set
         } = await import(`${SDK}/firebase-database.js`);
 
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length
+            ? getApps()[0]
+            : initializeApp(firebaseConfig);
+
         const auth = getAuth(app);
         const database = getDatabase(app);
 
@@ -113,14 +120,16 @@ form.addEventListener("submit", async (e) => {
         const userBaru = credential.user;
 
         const profil = {
-            nama: nama,
-            email: email,
-            nomor_hp: telepon,
+            nama,
+            email,
             role: "petugas",
             waktu_registrasi: new Date().toISOString()
         };
 
-        await set(ref(database, `profil/${userBaru.uid}`), profil);
+        await set(
+            ref(database, `profil/${userBaru.uid}`),
+            profil
+        );
 
         await signOut(auth);
 
@@ -137,7 +146,6 @@ form.addEventListener("submit", async (e) => {
 
     } catch (error) {
         console.error("Registrasi gagal:", error);
-
         tampilkanPesan(teksError(error), "error");
 
     } finally {

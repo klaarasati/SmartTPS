@@ -117,3 +117,29 @@
 }
 /* Pesan loading / error: melebar satu baris penuh di grid */
 .state-msg { grid-column: 1 / -1; text-align: center; padding: 24px; }
+
+/* Ringkasan perkiraan ML pada kartu TPS */
+.ml-ringkasan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #f2f7f4;
+  border: 1px solid #e3eee7;
+  border-radius: 9px;
+}
+
+.ml-ringkasan-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ml-ringkasan-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-700);
+  white-space: nowrap;
+}

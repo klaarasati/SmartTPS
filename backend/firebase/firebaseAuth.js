@@ -1,4 +1,4 @@
-let cachedToken = null;
+﻿let cachedToken = null;
 let tokenExpiresAt = 0;
 
 function base64UrlEncode(value) {

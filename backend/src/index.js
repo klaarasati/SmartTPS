@@ -1,6 +1,8 @@
 import {
   simpanRiwayatTPS,
   ambilRiwayatMonitoringTPS,
+  simpanRingkasanMonitoringPerJam,
+  ambilRingkasanMonitoringTPS,
 } from "../services/riwayatService.js";
 
 import {
@@ -11,7 +13,14 @@ import {
 
 import { jalankanSimulasiTPS } from "../simulator/tpsSimulator.js";
 import { jalankanSimulasiPemilahan } from "../services/pemilahanSimulator.js";
-import { handleTelegramStatus } from "../routes/telegramRoutes.js";
+
+import {
+  handleTelegramStatus,
+  handleTelegramLink,
+  handleTelegramLinkStatus,
+  handleTelegramWebhook,
+} from "../routes/telegramRoutes.js";
+
 import { kirimPesanTelegram } from "../services/telegramService.js";
 import { deteksiPerubahanKapasitas } from "../services/notifikasiKapasitasDetector.js";
 
@@ -61,7 +70,7 @@ export default {
     console.error("Cron simulasi gagal:", error.message);
   }
 
-  // 2. Menyimpan riwayat TPS-01, TPS-02, dan TPS-03
+  // 2. Menyimpan riwayat simulasi TPS-02 dan TPS-03
   try {
     const hasilRiwayat = await simpanRiwayatTPS(env);
     console.log("Hasil penyimpanan riwayat:", JSON.stringify(hasilRiwayat));
@@ -128,6 +137,23 @@ Waktu: ${new Date().toLocaleString("id-ID", {
       error.message
     );
   }
+
+
+  // 5. Menyimpan ringkasan monitoring per jam
+  try {
+    const hasilRingkasan =
+      await simpanRingkasanMonitoringPerJam(env);
+
+    console.log(
+      "Hasil penyimpanan ringkasan monitoring:",
+      JSON.stringify(hasilRingkasan)
+    );
+  } catch (error) {
+    console.error(
+      "Cron penyimpanan ringkasan monitoring gagal:",
+      error.message
+    );
+  }
 },
 
 async fetch(request, env, ctx) {
@@ -179,13 +205,55 @@ async fetch(request, env, ctx) {
       return handleGetTPS(env);
     }
 
-    // 3. Membaca riwayat monitoring TPS
+    // 3. Membaca riwayat monitoring TPS dengan pagination
 if (
   url.pathname === "/api/riwayat-monitoring" &&
   request.method === "GET"
 ) {
   try {
-    const hasil = await ambilRiwayatMonitoringTPS(env);
+    const tpsId = url.searchParams.get("tps");
+    const batasTerakhir = url.searchParams.get("sebelum");
+    const jumlahData = url.searchParams.get("limit") ?? "100";
+
+    if (!tpsId) {
+      return Response.json(
+        {
+          success: false,
+          message: "Parameter tps wajib diisi."
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      batasTerakhir !== null &&
+      !/^\d+$/.test(batasTerakhir)
+    ) {
+      return Response.json(
+        {
+          success: false,
+          message: "Parameter sebelum harus berupa timestamp."
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!/^\d+$/.test(jumlahData)) {
+      return Response.json(
+        {
+          success: false,
+          message: "Parameter limit harus berupa angka."
+        },
+        { status: 400 }
+      );
+    }
+
+    const hasil = await ambilRiwayatMonitoringTPS(
+      env,
+      tpsId,
+      batasTerakhir,
+      Number(jumlahData)
+    );
 
     return Response.json(hasil);
   } catch (error) {
@@ -195,14 +263,40 @@ if (
       {
         success: false,
         message: "Gagal mengambil riwayat monitoring",
-        error: error.message,
+        error: error.message
       },
       { status: 500 }
     );
   }
 }
 
-    // 3. Tes menulis data Firebase
+    // 4. Membaca ringkasan monitoring TPS
+    if (
+      url.pathname === "/api/ringkasan-monitoring" &&
+      request.method === "GET"
+    ) {
+      try {
+        const hasil = await ambilRingkasanMonitoringTPS(env);
+
+        return Response.json(hasil);
+      } catch (error) {
+        console.error(
+          "Gagal membaca ringkasan monitoring:",
+          error.message
+        );
+
+        return Response.json(
+          {
+            success: false,
+            message: "Gagal mengambil ringkasan monitoring",
+            error: error.message,
+          },
+          { status: 500 }
+        );
+      }
+    }
+
+    // 4. Tes menulis data Firebase
     if (url.pathname === "/api/test-write" && request.method === "POST") {
 
   if (!isAdminRequest(request, env)) {
@@ -243,7 +337,7 @@ if (
       }
     }
 
-    // 4. Menambahkan konfigurasi simulasi
+    // 5. Menambahkan konfigurasi simulasi
    if (
   url.pathname === "/api/setup-simulasi" &&
   request.method === "POST"
@@ -365,7 +459,7 @@ if (
     }
 
 
-    // 5. Menyiapkan kondisi awal simulasi TPS-02 dan TPS-03
+    // 6. Menyiapkan kondisi awal simulasi TPS-02 dan TPS-03
     if (
   url.pathname === "/api/setup-kondisi-awal" &&
   request.method === "POST"
@@ -444,7 +538,7 @@ if (
     );
   }
 }
-    // 6. Menghitung pertumbuhan sampah
+    // 7. Menghitung pertumbuhan sampah
 if (
   url.pathname === "/api/pertumbuhan" &&
   request.method === "GET"
@@ -662,13 +756,37 @@ if (request.method === "PATCH" && cocokMekanisme) {
       }
     }
 
+    // Membuat tautan penghubung Telegram untuk petugas
+    if (
+      url.pathname === "/api/telegram/link" &&
+      request.method === "POST"
+    ) {
+      return await handleTelegramLink(request, env);
+    }
+
+    // Memeriksa status koneksi Telegram petugas
+    if (
+      url.pathname === "/api/telegram/link-status" &&
+      request.method === "GET"
+    ) {
+      return await handleTelegramLinkStatus(request, env);
+    }
+
+    // Menerima webhook dari Telegram
+    if (
+      url.pathname === "/api/telegram/webhook" &&
+      request.method === "POST"
+    ) {
+      return await handleTelegramWebhook(request, env);
+    }
+
     // Status koneksi Telegram Bot
-if (
-  url.pathname === "/api/telegram/status" &&
-  request.method === "GET"
-) {
-  return await handleTelegramStatus(env);
-}
+    if (
+      url.pathname === "/api/telegram/status" &&
+      request.method === "GET"
+    ) {
+      return await handleTelegramStatus(env);
+    }
     
     // GET daftar notifikasi
     if (url.pathname === "/api/notifikasi" && request.method === "GET") {

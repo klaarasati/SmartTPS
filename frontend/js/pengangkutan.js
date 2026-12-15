@@ -6,7 +6,6 @@ import {
   getNamaPetugas,
   getStatusTPS,
   formatTanggal,
-  formatDurasi,
   IKON,
 } from "./tps-data.js";
 
@@ -19,6 +18,7 @@ import {
 const $ = id => document.getElementById(id);
 
 // ---------- 1. KONSTANTA & HELPER ----------
+
 const KOMP = {
   basah: "Basah",
   kering: "Kering",
@@ -44,12 +44,8 @@ const esc = s =>
     "'": "&#39;",
   }[c]));
 
-const estimasi = jam =>
-  jam < 1
-    ? "penuh ± < 1 jam"
-    : `penuh ± ${formatDurasi(jam)}`;
-
 // ---------- 2. STATE ----------
+
 let rencana = [];
 let riwayat = [];
 let tabAktif = "perlu";
@@ -91,7 +87,7 @@ function renderUrutan() {
   $("urutan").innerHTML = `
     <div class="urutan-judul">
       <strong>Urutan pengangkutan rekomendasi</strong>
-      <p>Berdasarkan kapasitas, status, dan estimasi penuh</p>
+      <p>Berdasarkan kapasitas dan status keterisian</p>
     </div>
     <div class="urutan-langkah">${langkah}</div>
   `;
@@ -104,9 +100,10 @@ function sel(t, jenis) {
     <span class="nilai ${d.persen >= 90 ? "merah" : ""}">
       ${d.persen}%
     </span>
-    <span class="nilai-sub">${estimasi(d.estimasiJam)}</span>
   `;
 }
+
+// ---------- 4. TABEL PERLU DIANGKUT ----------
 
 function tabelPerlu() {
   const baris = perlu().map((t, i) => {
@@ -172,23 +169,19 @@ function tabelPerlu() {
   `;
 }
 
+// ---------- 5. TABEL SUDAH DIANGKUT ----------
+
 function tabelSudah() {
   const selesai = riwayat.filter(r => r.status === "selesai");
 
   const baris = selesai.map(r => {
-    const waktuPengangkutan = r.waktu_pengangkutan ?? r.tanggal;
+    const tanggalPengangkutan = r.tanggal ?? r.waktu_pengangkutan;
 
-    const tanggal = waktuPengangkutan
-      ? formatTanggal(waktuPengangkutan)
+    const tanggal = tanggalPengangkutan
+      ? formatTanggal(tanggalPengangkutan)
       : "—";
 
-    const jam = waktuPengangkutan
-      ? new Date(waktuPengangkutan).toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        })
-      : "—";
+    const jam = r.waktu ?? r.mulai ?? "—";
 
     return `
       <tr>
@@ -198,7 +191,7 @@ function tabelSudah() {
         <td>
           <span class="badge badge-normal">Selesai diangkut</span>
         </td>
-        <td>${esc(r.waktu ?? r.mulai ?? jam)}</td>
+        <td>${esc(jam)}</td>
       </tr>
     `;
   }).join("");
@@ -229,6 +222,8 @@ function tabelSudah() {
   `;
 }
 
+// ---------- 6. RENDER KARTU & TAB ----------
+
 function renderKartu() {
   document.querySelectorAll(".seg-btn").forEach(b => {
     const aktif = b.dataset.tab === tabAktif;
@@ -239,8 +234,6 @@ function renderKartu() {
 
   $("tabelWrap").innerHTML =
     tabAktif === "perlu" ? tabelPerlu() : tabelSudah();
-
-  $("catatan").hidden = tabAktif !== "perlu";
 }
 
 function render() {
@@ -249,7 +242,7 @@ function render() {
   renderKartu();
 }
 
-// ---------- 4. AKSI ----------
+// ---------- 7. AKSI ----------
 
 function toast(teks, galat = false) {
   const el = $("toast");
@@ -296,7 +289,7 @@ async function tandai(tpsId, tombol) {
   }
 }
 
-// ---------- 5. INIT ----------
+// ---------- 8. INIT ----------
 
 async function init() {
   $("todayDate").textContent = new Date().toLocaleDateString("id-ID", {
@@ -323,10 +316,10 @@ async function init() {
   $("tabs").addEventListener("click", e => {
     const b = e.target.closest("[data-tab]");
 
-    if (b) {
-      tabAktif = b.dataset.tab;
-      renderKartu();
-    }
+    if (!b) return;
+
+    tabAktif = b.dataset.tab;
+    renderKartu();
   });
 
   // Tombol Tandai sudah diangkut
@@ -339,7 +332,7 @@ async function init() {
   });
 }
 
-// ---------- 6. LOGIN, IDENTITAS & LOGOUT ----------
+// ---------- 9. LOGIN, IDENTITAS & LOGOUT ----------
 
 if (requireLogin()) {
   tampilkanUser();

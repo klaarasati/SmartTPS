@@ -1,9 +1,20 @@
 
-import { mulai, logout, perbaruiIdentitasTersimpan } from "./session.js";
-import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
+import {
+    mulai,
+    logout,
+    perbaruiIdentitasTersimpan
+} from "./session.js";
+
+import {
+    firebaseConfig,
+    isFirebaseConfigured
+} from "./firebase-config.js";
 
 const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2";
 const KEY_SESI = "smarttps_sesi";
+
+const API_BASE_URL =
+    "https://smarttps-backend.aisyahnurulwafa2.workers.dev";
 
 const toast = document.getElementById("pfToast");
 
@@ -15,7 +26,13 @@ let getDatabaseRef = null;
 let getDataFirebase = null;
 let updateDataFirebase = null;
 
+// Elemen Telegram
+const telegramStatus = document.getElementById("telegramStatus");
+const telegramDescription = document.getElementById("telegramDescription");
+const btnTelegramConnect = document.getElementById("btnTelegramConnect");
+
 // ===== 1. Tanggal header =====
+
 const todayDate = document.getElementById("todayDate");
 
 if (todayDate) {
@@ -28,6 +45,7 @@ if (todayDate) {
 }
 
 // ===== 2. Toast =====
+
 let toastTimer;
 
 function showToast(pesan, isError = false) {
@@ -45,6 +63,7 @@ function showToast(pesan, isError = false) {
 }
 
 // ===== 3. Firebase =====
+
 async function siapkanFirebase() {
     if (!isFirebaseConfigured) return;
 
@@ -86,6 +105,7 @@ async function siapkanFirebase() {
 }
 
 // ===== 4. Penyimpanan profil lokal =====
+
 function ambilProfilLokal(email) {
     try {
         return JSON.parse(
@@ -104,6 +124,7 @@ function simpanProfilLokal(email, data) {
 }
 
 // ===== 5. Sesi =====
+
 function ambilSesi() {
     try {
         return JSON.parse(
@@ -128,6 +149,7 @@ function simpanNamaSesi(nama) {
 }
 
 // ===== 6. Inisial avatar =====
+
 function ambilInisial(nama) {
     const kata = nama.trim().split(/\s+/).filter(Boolean);
 
@@ -155,6 +177,7 @@ function perbaruiAvatar(nama) {
 }
 
 // ===== 7. Format waktu login =====
+
 function formatWaktuLogin(waktu) {
     if (!waktu) return "Belum tersedia";
 
@@ -175,6 +198,7 @@ function formatWaktuLogin(waktu) {
 }
 
 // ===== 8. Error validasi =====
+
 function setError(inputId, errId, pesan) {
     const errorEl = document.getElementById(errId);
     const inputEl = document.getElementById(inputId);
@@ -187,6 +211,7 @@ function setError(inputId, errId, pesan) {
 }
 
 // ===== 9. Tampilkan profil =====
+
 async function muatProfil() {
     await siapkanFirebase();
 
@@ -216,18 +241,9 @@ async function muatProfil() {
         email.split("@")[0] ||
         "Petugas";
 
-    // Tentukan nomor telepon
-    const telepon =
-        dataFirebase.nomor_hp ||
-        dataFirebase.telepon ||
-        profilLokal.telepon ||
-        profilLokal.nomor_hp ||
-        "";
-
     // Isi form informasi akun
     document.getElementById("inputNama").value = nama;
     document.getElementById("inputEmail").value = email;
-    document.getElementById("inputTelepon").value = telepon;
 
     // Isi kartu profil
     document.getElementById("profileName").textContent = nama;
@@ -249,7 +265,247 @@ async function muatProfil() {
         formatWaktuLogin(waktuLogin);
 }
 
-// ===== 10. Tombol lihat password =====
+// ===== 10. API Telegram =====
+
+async function requestTelegram(path, method = "GET") {
+    if (!firebaseUser) {
+        throw new Error(
+            "Koneksi Telegram hanya tersedia untuk akun Firebase."
+        );
+    }
+
+    const idToken = await firebaseUser.getIdToken();
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+        },
+    });
+
+    let hasil;
+
+    try {
+        hasil = await response.json();
+    } catch {
+        throw new Error("Respons backend tidak valid.");
+    }
+
+    if (!response.ok || !hasil.success) {
+        throw new Error(
+            hasil.message || `Permintaan gagal (${response.status}).`
+        );
+    }
+
+    return hasil;
+}
+
+// ===== 11. Tampilan status Telegram =====
+
+
+function aturStatusTelegram(status, deskripsi, jenis = "") {
+    if (!telegramStatus) return;
+
+    telegramStatus.className = "pf-telegram-status";
+
+    if (jenis) {
+        telegramStatus.classList.add(jenis);
+    }
+
+    telegramStatus.replaceChildren();
+
+    const dot = document.createElement("span");
+    dot.className = "pf-status-dot";
+
+    telegramStatus.appendChild(dot);
+    telegramStatus.appendChild(document.createTextNode(status));
+
+    // Deskripsi hanya diperbarui jika elemennya tersedia.
+    if (telegramDescription) {
+        telegramDescription.textContent = deskripsi;
+    }
+}
+
+function aturTombolTelegram(teks, disabled) {
+    if (!btnTelegramConnect) return;
+
+    btnTelegramConnect.textContent = teks;
+    btnTelegramConnect.disabled = disabled;
+}
+
+// ===== 12. Periksa koneksi Telegram =====
+
+async function periksaKoneksiTelegram() {
+    if (!firebaseUser) {
+        aturStatusTelegram(
+            "Tidak tersedia",
+            "Hubungkan Telegram memerlukan akun yang terdaftar melalui Firebase Authentication. Akun demo tidak mendukung fitur ini.",
+            "error"
+        );
+
+        aturTombolTelegram("Tidak tersedia", true);
+        return;
+    }
+
+    aturStatusTelegram(
+        "Memeriksa koneksi...",
+        "Sedang memeriksa status akun Telegram."
+    );
+
+    aturTombolTelegram("Memeriksa...", true);
+
+    try {
+        const hasil = await requestTelegram(
+            "/api/telegram/link-status"
+        );
+
+        if (hasil.connected) {
+            const username = hasil.telegram?.username;
+
+            aturStatusTelegram(
+                "Telegram Terhubung",
+                username
+                    ? `Akun Telegram @${username} sudah terhubung dengan SmartTPS.`
+                    : "Akun Telegram sudah terhubung dengan SmartTPS.",
+                "connected"
+            );
+
+            aturTombolTelegram("Telegram Terhubung", true);
+        } else {
+            aturStatusTelegram(
+                "Belum Terhubung",
+                "Hubungkan akun Telegram untuk menerima notifikasi SmartTPS.",
+                "disconnected"
+            );
+
+            aturTombolTelegram("Hubungkan Telegram", false);
+        }
+    } catch (error) {
+        console.error("Gagal memeriksa koneksi Telegram:", error);
+
+        aturStatusTelegram(
+            "Gagal Memeriksa",
+            error.message || "Tidak dapat memeriksa koneksi Telegram.",
+            "error"
+        );
+
+        aturTombolTelegram("Coba Lagi", false);
+    }
+}
+
+// ===== 13. Hubungkan akun Telegram =====
+
+async function hubungkanTelegram() {
+    if (!firebaseUser) {
+        showToast(
+            "Fitur ini hanya tersedia untuk akun Firebase.",
+            true
+        );
+        return;
+    }
+
+    // Buka tab kosong saat klik masih dalam interaksi pengguna.
+    // Ini menghindari pemblokiran popup oleh browser.
+    const tabTelegram = window.open("about:blank", "_blank");
+
+    aturTombolTelegram("Menghubungkan...", true);
+
+    try {
+        const hasil = await requestTelegram(
+            "/api/telegram/link",
+            "POST"
+        );
+
+        if (!hasil.link) {
+            throw new Error("Tautan Telegram tidak diterima dari backend.");
+        }
+
+        if (tabTelegram) {
+            tabTelegram.location.href = hasil.link;
+        } else {
+            // Jika browser memblokir popup, arahkan tab saat ini.
+            window.location.href = hasil.link;
+            return;
+        }
+
+        aturStatusTelegram(
+            "Menunggu konfirmasi Telegram",
+            "Buka bot Telegram yang muncul, lalu tekan tombol Start. Tautan berlaku selama 10 menit.",
+            "disconnected"
+        );
+
+        aturTombolTelegram("Menunggu konfirmasi...", true);
+
+        showToast("Tautan Telegram berhasil dibuat.");
+
+        // Periksa status berkala selama 2 menit.
+        // Pemeriksaan berhenti lebih awal jika sudah terhubung.
+        for (let percobaan = 0; percobaan < 12; percobaan++) {
+            await new Promise((resolve) => setTimeout(resolve, 10000));
+
+            const status = await requestTelegram(
+                "/api/telegram/link-status"
+            );
+
+            if (status.connected) {
+                const username = status.telegram?.username;
+
+                aturStatusTelegram(
+                    "Telegram Terhubung",
+                    username
+                        ? `Akun Telegram @${username} sudah terhubung dengan SmartTPS.`
+                        : "Akun Telegram sudah berhasil terhubung dengan SmartTPS.",
+                    "connected"
+                );
+
+                aturTombolTelegram("Telegram Terhubung", true);
+
+                showToast("Akun Telegram berhasil dihubungkan.");
+                return;
+            }
+        }
+
+        aturStatusTelegram(
+            "Belum Terhubung",
+            "Belum ada konfirmasi dari Telegram. Jika tautan masih berlaku, tekan Start di bot lalu klik Coba Lagi untuk memeriksa status.",
+            "disconnected"
+        );
+
+        aturTombolTelegram("Coba Lagi", false);
+
+    } catch (error) {
+        console.error("Gagal menghubungkan Telegram:", error);
+
+        if (tabTelegram && !tabTelegram.closed) {
+            tabTelegram.close();
+        }
+
+        aturStatusTelegram(
+            "Gagal Menghubungkan",
+            error.message || "Terjadi kesalahan saat menghubungkan Telegram.",
+            "error"
+        );
+
+        aturTombolTelegram("Coba Lagi", false);
+
+        showToast(error.message || "Gagal menghubungkan Telegram.", true);
+    }
+}
+
+btnTelegramConnect?.addEventListener("click", async () => {
+    // Jika sudah terhubung, tombol memang dinonaktifkan.
+    // Jika status gagal diperiksa, klik akan memeriksa ulang.
+    if (btnTelegramConnect.textContent === "Coba Lagi") {
+        await periksaKoneksiTelegram();
+        return;
+    }
+
+    await hubungkanTelegram();
+});
+
+// ===== 14. Tombol lihat password =====
+
 document.querySelectorAll(".pf-eye").forEach((tombol) => {
     tombol.addEventListener("click", () => {
         const input = document.getElementById(tombol.dataset.target);
@@ -260,39 +516,29 @@ document.querySelectorAll(".pf-eye").forEach((tombol) => {
     });
 });
 
-// ===== 11. Logout =====
+// ===== 15. Logout =====
+
 document.getElementById("btnLogout")?.addEventListener("click", logout);
 
 document.getElementById("btnLogoutProfil")?.addEventListener("click", logout);
 
-// ===== 12. Simpan profil =====
+// ===== 16. Simpan profil =====
+
 document.getElementById("formAkun").addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const nama = document.getElementById("inputNama").value.trim();
-    const telepon = document.getElementById("inputTelepon").value.trim();
 
     setError("inputNama", "errNama", "");
-    setError("inputTelepon", "errTelepon", "");
-
-    let valid = true;
 
     if (!nama) {
-        setError("inputNama", "errNama", "Nama tampilan tidak boleh kosong.");
-        valid = false;
-    }
-
-    // Nomor telepon opsional
-    if (telepon && !/^[0-9+()\-\s]{8,20}$/.test(telepon)) {
         setError(
-            "inputTelepon",
-            "errTelepon",
-            "Nomor telepon tidak valid."
+            "inputNama",
+            "errNama",
+            "Nama tampilan tidak boleh kosong."
         );
-        valid = false;
+        return;
     }
-
-    if (!valid) return;
 
     const sesi = ambilSesi();
     const email = firebaseUser?.email || sesi.email || "";
@@ -304,17 +550,14 @@ document.getElementById("formAkun").addEventListener("submit", async (e) => {
                 `${FIREBASE_SDK}/firebase-auth.js`
             );
 
-            // Perbarui nama Firebase Authentication
             await updateProfile(firebaseUser, {
                 displayName: nama,
             });
 
-            // Perbarui data profil Firebase Realtime Database
             await updateDataFirebase(
                 getDatabaseRef(db, `profil/${firebaseUser.uid}`),
                 {
                     nama,
-                    nomor_hp: telepon,
                     diperbaruiPada: new Date().toISOString(),
                 }
             );
@@ -323,7 +566,6 @@ document.getElementById("formAkun").addEventListener("submit", async (e) => {
         // Simpan ke lokal
         simpanProfilLokal(email, {
             nama,
-            telepon,
         });
 
         // Perbarui sesi
@@ -343,7 +585,8 @@ document.getElementById("formAkun").addEventListener("submit", async (e) => {
     }
 });
 
-// ===== 13. Ubah kata sandi =====
+// ===== 17. Ubah kata sandi =====
+
 document.getElementById("formSandi").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -451,10 +694,12 @@ document.getElementById("formSandi").addEventListener("submit", async (e) => {
     }
 });
 
-// ===== 14. Inisialisasi =====
+// ===== 18. Inisialisasi =====
+
 mulai(async () => {
     try {
         await muatProfil();
+        await periksaKoneksiTelegram();
     } catch (error) {
         console.error("Gagal memuat profil:", error);
         showToast("Gagal memuat data profil.", true);

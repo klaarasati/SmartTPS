@@ -99,7 +99,7 @@
         <div class="section-head">
           <div>
             <h2>Rencana pengangkutan</h2>
-            <p class="muted">Prioritas berdasarkan kapasitas dan estimasi penuh</p>
+            <p class="muted">Prioritas berdasarkan kapasitas dan status keterisian</p>
           </div>
           <span id="statusRencana"></span>
         </div>
@@ -112,27 +112,35 @@
           <div class="kartu-kepala">
             <div>
               <h3>Peringkat prioritas TPS</h3>
-              <p class="muted">Estimasi waktu menuju penuh 100% per kompartemen</p>
+              <p class="muted">Persentase keterisian setiap kompartemen</p>
             </div>
 
             <div class="seg" role="tablist" aria-label="Status pengangkutan" id="tabs">
-              <button type="button" role="tab" class="seg-btn active" data-tab="perlu" aria-selected="true">
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn active"
+                data-tab="perlu"
+                aria-selected="true"
+              >
                 Perlu Diangkut
               </button>
-              <button type="button" role="tab" class="seg-btn" data-tab="sudah" aria-selected="false">
+
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                data-tab="sudah"
+                aria-selected="false"
+              >
                 Sudah Diangkut
               </button>
             </div>
           </div>
 
+          <!-- Tabel berubah sesuai tab yang dipilih -->
           <div class="tabel-wrap" id="tabelWrap"></div>
 
-          <p class="catatan" id="catatan">
-            Volume kompartemen diasumsikan 8,19 L (16,38 L ÷ 2);
-            sesuaikan bila pembagian kompartemen berbeda.
-            Volume muatan = persentase × volume kompartemen,
-            bukan penjumlahan persentase.
-          </p>
         </section>
 
       </main>
