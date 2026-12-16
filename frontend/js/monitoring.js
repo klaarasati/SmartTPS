@@ -13,7 +13,6 @@ import {
   IKON,
 } from "./tps-data.js";
 
-import { renderPrediksiML } from "./ml-prediksi.js";
 import { requireLogin, tampilkanUser, logout } from "./session.js";
 
 const $ = id => document.getElementById(id);
@@ -686,22 +685,6 @@ async function muatData() {
     }
 
     render();
-
-    // ML tetap menggunakan modul FastAPI yang sudah ada.
-    if (!location.hash) {
-      try {
-        await renderPrediksiML();
-      } catch (error) {
-        console.error("Gagal memuat prediksi ML:", error);
-
-        const areaML = $("hasilPrediksiML");
-
-        if (areaML) {
-          areaML.innerHTML =
-            `<p>Prediksi ML belum dapat dimuat. Periksa koneksi layanan ML.</p>`;
-        }
-      }
-    }
 
   } catch (error) {
     console.error("Gagal memuat Monitoring:", error);
